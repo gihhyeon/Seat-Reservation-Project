@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>홈 - 좌석 예약 시스템</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <div class="nav-brand">
+                <a th:href="@{/}">좌석 예약 시스템</a>
+            </div>
+            <div class="nav-menu">
+                <a th:href="@{/}">홈</a>
+                <th:block th:if="${isLoggedIn}">
+                    <a th:href="@{/profile}">내 정보</a>
+                    <form th:action="@{/logout}" method="post" style="display: inline;">
+                        <button type="submit" class="btn-link">로그아웃</button>
+                    </form>
+                </th:block>
+                <th:block th:if="${!isLoggedIn}">
+                    <a th:href="@{/login}">로그인</a>
+                    <a th:href="@{/signup}" class="btn-primary">회원가입</a>
+                </th:block>
+            </div>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        <div class="container">
+            <!-- Flash 메시지 -->
+            <th:block th:if="${successMessage}">
+                <div class="alert alert-success" th:text="${successMessage}"></div>
+            </th:block>
+            <th:block th:if="${errorMessage}">
+                <div class="alert alert-error" th:text="${errorMessage}"></div>
+            </th:block>
+
+            <div class="hero">
+                <h1>좌석 예약 시스템에 오신 것을 환영합니다</h1>
+                <p class="hero-subtitle">편리하게 강의실 좌석을 예약하고 관리하세요</p>
+                
+                <th:block th:if="${user != null}">
+                    <div class="welcome-card">
+                        <h2>안녕하세요, <span th:text="${user.name}">사용자</span>님!</h2>
+                        <p>현재 칭호: <strong th:text="${user.title}">새내기</strong></p>
+                        <div class="action-buttons">
+                            <a th:href="@{/profile}" class="btn btn-primary">내 정보 보기</a>
+                        </div>
+                    </div>
+                </th:block>
+                
+                <th:block th:if="${user == null}">
+                    <div class="action-buttons">
+                        <a th:href="@{/login}" class="btn btn-primary">로그인</a>
+                        <a th:href="@{/signup}" class="btn btn-secondary">회원가입</a>
+                    </div>
+                </th:block>
+            </div>
+
+            <div class="features">
+                <div class="feature-card">
+                    <h3>좌석 예약</h3>
+                    <p>원하는 강의실의 좌석을 예약하세요</p>
+                </div>
+                <div class="feature-card">
+                    <h3>좌석 리뷰</h3>
+                    <p>좌석에 대한 리뷰를 작성하고 확인하세요</p>
+                </div>
+                <div class="feature-card">
+                    <h3>칭호 시스템</h3>
+                    <p>활동에 따라 다양한 칭호를 획득하세요</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 좌석 예약 시스템. All rights reserved.</p>
+        </div>
+    </footer>
+</body>
+</html>
+

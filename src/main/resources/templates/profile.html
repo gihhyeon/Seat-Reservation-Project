@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>내 정보 - 좌석 예약 시스템</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <div class="nav-brand">
+                <a th:href="@{/}">좌석 예약 시스템</a>
+            </div>
+            <div class="nav-menu">
+                <a th:href="@{/}">홈</a>
+                <a th:href="@{/profile}">내 정보</a>
+                <form th:action="@{/logout}" method="post" style="display: inline;">
+                    <button type="submit" class="btn-link">로그아웃</button>
+                </form>
+            </div>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        <div class="container">
+            <div class="profile-container">
+                <h1>내 정보</h1>
+                
+                <th:block th:if="${errorMessage}">
+                    <div class="alert alert-error" th:text="${errorMessage}"></div>
+                </th:block>
+
+                <th:block th:if="${user}">
+                    <div class="profile-card">
+                        <div class="profile-header">
+                            <h2>프로필 정보</h2>
+                        </div>
+                        <div class="profile-body">
+                            <div class="profile-item">
+                                <label>사용자 ID</label>
+                                <p th:text="${user.userId}">-</p>
+                            </div>
+                            <div class="profile-item">
+                                <label>로그인 ID</label>
+                                <p th:text="${user.loginId}">-</p>
+                            </div>
+                            <div class="profile-item">
+                                <label>이름</label>
+                                <p th:text="${user.name}">-</p>
+                            </div>
+                            <div class="profile-item">
+                                <label>학번</label>
+                                <p th:text="${user.studentNum != null ? user.studentNum : '미입력'}">-</p>
+                            </div>
+                            <div class="profile-item highlight">
+                                <label>칭호</label>
+                                <p class="title-badge" th:text="${user.title}">새내기</p>
+                            </div>
+                            <div class="profile-item">
+                                <label>가입일</label>
+                                <p th:text="${#temporals.format(user.createdAt, 'yyyy-MM-dd HH:mm')}">-</p>
+                            </div>
+                        </div>
+                        <div class="profile-actions">
+                            <a th:href="@{/}" class="btn btn-secondary">홈으로</a>
+                        </div>
+                    </div>
+                </th:block>
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 좌석 예약 시스템. All rights reserved.</p>
+        </div>
+    </footer>
+</body>
+</html>
+

@@ -35,8 +35,10 @@ public class UserController {
 
 
     @PostMapping("/login")
-    public ResponseEntity<ApiResponse<UserResponse>> login(@Valid @RequestBody LoginRequest request,
-                                                           HttpSession session) {
+    public ResponseEntity<ApiResponse<UserResponse>> login(
+            @Valid @RequestBody LoginRequest request,
+            HttpSession session
+    ) {
         try {
             User user = userService.validateLogin(request);
             

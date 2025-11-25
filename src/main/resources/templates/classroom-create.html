@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>강의실 등록 - 좌석 예약 시스템</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <div class="nav-brand">
+                <a th:href="@{/}">좌석 예약 시스템</a>
+            </div>
+            <div class="nav-menu">
+                <a th:href="@{/}">홈</a>
+                <a th:href="@{/classrooms}">강의실 목록</a>
+                <th:block th:if="${isLoggedIn}">
+                    <a th:href="@{/profile}">내 정보</a>
+                    <form th:action="@{/logout}" method="post" style="display: inline;">
+                        <button type="submit" class="btn-link">로그아웃</button>
+                    </form>
+                </th:block>
+                <th:block th:if="${!isLoggedIn}">
+                    <a th:href="@{/login}">로그인</a>
+                    <a th:href="@{/signup}" class="btn-primary">회원가입</a>
+                </th:block>
+            </div>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        <div class="container">
+            <div class="form-container">
+                <h1>강의실 등록</h1>
+                <p class="form-description">새로운 강의실을 등록합니다.</p>
+                
+                <th:block th:if="${errorMessage}">
+                    <div class="alert alert-error" th:text="${errorMessage}"></div>
+                </th:block>
+
+                <form th:action="@{/classrooms/create}" th:object="${classroomCreateRequest}" method="post" class="form">
+                    <div class="form-group">
+                        <label for="name">강의실 이름 <span class="required">*</span></label>
+                        <input type="text" id="name" th:field="*{name}" class="form-control" 
+                               placeholder="예: 공학관 301호" required>
+                        <span class="error" th:if="${#fields.hasErrors('name')}" 
+                              th:errors="*{name}">오류 메시지</span>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="totalRows">행 개수 <span class="required">*</span></label>
+                        <input type="number" id="totalRows" th:field="*{totalRows}" class="form-control" 
+                               placeholder="예: 10" min="1" required>
+                        <span class="error" th:if="${#fields.hasErrors('totalRows')}" 
+                              th:errors="*{totalRows}">오류 메시지</span>
+                        <small class="form-help">좌석 배치의 행(가로) 개수를 입력하세요</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="totalCols">열 개수 <span class="required">*</span></label>
+                        <input type="number" id="totalCols" th:field="*{totalCols}" class="form-control" 
+                               placeholder="예: 8" min="1" required>
+                        <span class="error" th:if="${#fields.hasErrors('totalCols')}" 
+                              th:errors="*{totalCols}">오류 메시지</span>
+                        <small class="form-help">좌석 배치의 열(세로) 개수를 입력하세요</small>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary btn-block">강의실 등록</button>
+                        <a th:href="@{/classrooms}" class="btn btn-secondary btn-block">취소</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2024 좌석 예약 시스템. All rights reserved.</p>
+        </div>
+    </footer>
+</body>
+</html>
+

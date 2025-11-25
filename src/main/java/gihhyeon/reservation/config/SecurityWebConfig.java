@@ -21,7 +21,7 @@ public class SecurityWebConfig {
                         // API 엔드포인트 허용
                         .requestMatchers("/api/users/signup", "/api/users/login").permitAll()
                         // Thymeleaf 페이지 허용
-                        .requestMatchers("/", "/signup", "/login", "/logout").permitAll()
+                        .requestMatchers("/", "/signup", "/login", "/logout", "/classrooms/**", "/classrooms/create").permitAll()
                         // 나머지는 인증 필요
                         .anyRequest().authenticated()
                 )

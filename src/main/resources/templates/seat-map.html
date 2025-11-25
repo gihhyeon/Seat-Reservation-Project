@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${seatMap.classroomName} + ' - 좌석 배치도'">좌석 배치도 - 좌석 예약 시스템</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <div class="nav-brand">
+                <a th:href="@{/}">좌석 예약 시스템</a>
+            </div>
+            <div class="nav-menu">
+                <a th:href="@{/}">홈</a>
+                <a th:href="@{/classrooms}">강의실 목록</a>
+                <th:block th:if="${isLoggedIn}">
+                    <a th:href="@{/profile}">내 정보</a>
+                    <form th:action="@{/logout}" method="post" style="display: inline;">
+                        <button type="submit" class="btn-link">로그아웃</button>
+                    </form>
+                </th:block>
+                <th:block th:if="${!isLoggedIn}">
+                    <a th:href="@{/login}">로그인</a>
+                    <a th:href="@{/signup}" class="btn-primary">회원가입</a>
+                </th:block>
+            </div>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        <div class="container">
+            <div class="page-header">
+                <h1 th:text="${seatMap.classroomName}">강의실 이름</h1>
+                <p th:text="${seatMap.totalRows} + '행 × ' + ${seatMap.totalCols} + '열'">10행 × 8열</p>
+                <a th:href="@{/classrooms}" class="btn btn-secondary">강의실 목록으로</a>
+            </div>
+
+            <!-- 범례 -->
+            <div class="seat-legend">
+                <div class="legend-item">
+                    <span class="legend-color seat-available"></span>
+                    <span>예약 가능</span>
+                </div>
+                <div class="legend-item">
+                    <span class="legend-color seat-reserved"></span>
+                    <span>예약됨</span>
+                </div>
+                <div class="legend-item">
+                    <span class="legend-color seat-inactive"></span>
+                    <span>사용 불가</span>
+                </div>
+            </div>
+
+            <!-- 좌석 그리드 -->
+            <div class="seat-map-container">
+                <div class="seat-grid" 
+                     th:style="'grid-template-columns: repeat(' + ${seatMap.totalCols} + ', 1fr);'">
+                    
+                    <!-- 좌석 그리드 생성 -->
+                    <th:block th:each="row : ${#numbers.sequence(1, seatMap.totalRows)}">
+                        <th:block th:each="col : ${#numbers.sequence(1, seatMap.totalCols)}">
+                            <th:block th:with="seat=${#lists.isEmpty(seatMap.seats) ? null : seatMap.seats.?[rowNum == row and colNum == col][0]}">
+                                <div th:if="${seat != null}" 
+                                     class="seat"
+                                     th:classappend="${seat.isReserved} ? 'seat-reserved' : (${seat.isActive} ? 'seat-available' : 'seat-inactive')"
+                                     th:title="${seat.isReserved ? '예약됨' : (seat.isActive ? '예약 가능' : '사용 불가')} + (${seat.seatNumber != null ? ' - ' + seat.seatNumber : ''})">
+                                    <span class="seat-number" th:text="${seat.seatNumber != null ? seat.seatNumber : (row + '-' + col)}">1-1</span>
+                                    <span th:if="${seat.isReserved and seat.reservedBy != null}" 
+                                          class="seat-reserved-by" 
+                                          th:text="'예약: ' + ${seat.reservedBy}">예약: 홍길동</span>
+                                </div>
+                                <div th:unless="${seat != null}" 
+                                     class="seat seat-empty">
+                                    <span class="seat-number" th:text="${row + '-' + col}">1-1</span>
+                                </div>
+                            </th:block>
+                        </th:block>
+                    </th:block>
+                </div>
+            </div>
+
+            <!-- 강의실 앞쪽 표시 -->
+            <div class="classroom-front">
+                <span>👨‍🏫 강의실 앞</span>
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2024 좌석 예약 시스템. All rights reserved.</p>
+        </div>
+    </footer>
+</body>
+</html>
+

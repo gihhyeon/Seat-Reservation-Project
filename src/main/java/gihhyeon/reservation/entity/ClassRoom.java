@@ -1,9 +1,8 @@
 package gihhyeon.reservation.entity;
 
 import jakarta.persistence.*;
-import lombok.AccessLevel;
 import lombok.Getter;
-import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -11,8 +10,11 @@ import java.util.List;
 @Entity
 @Table(name = "classrooms")
 @Getter
-@NoArgsConstructor(access = AccessLevel.PROTECTED)
+@Setter
 public class Classroom {
+
+    public Classroom() {
+    }
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

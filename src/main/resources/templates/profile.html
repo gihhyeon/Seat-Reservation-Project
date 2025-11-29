@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>내 정보</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container-fluid">
+            <a class="navbar-brand" th:href="@{/}">예약 시스템</a>
+            <div class="navbar-nav ms-auto">
+                <a class="nav-link" th:href="@{/classroom}">강의실 목록</a>
+                <a class="nav-link" th:href="@{/}">홈</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-5">
+        <h2 class="mb-4">내 예약 목록</h2>
+        
+        <div th:if="${reservations == null || reservations.isEmpty()}" class="alert alert-info">
+            예약 내역이 없습니다.
+        </div>
+        
+        <div th:if="${reservations != null && !reservations.isEmpty()}">
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th>예약 ID</th>
+                        <th>좌석 ID</th>
+                        <th>예약 날짜</th>
+                        <th>시작 시간</th>
+                        <th>종료 시간</th>
+                        <th>상태</th>
+                        <th>작업</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="reservation : ${reservations}">
+                        <td th:text="${reservation.reservationId}"></td>
+                        <td th:text="${reservation.seatId}"></td>
+                        <td th:text="${#temporals.format(reservation.reservationDate, 'yyyy-MM-dd')}"></td>
+                        <td th:text="${#temporals.format(reservation.startTime, 'HH:mm')}"></td>
+                        <td th:text="${#temporals.format(reservation.endTime, 'HH:mm')}"></td>
+                        <td>
+                            <span th:if="${reservation.status == 'ACTIVE'}" class="badge bg-success">활성</span>
+                            <span th:if="${reservation.status == 'CANCELLED'}" class="badge bg-secondary">취소됨</span>
+                        </td>
+                        <td>
+                            <button th:if="${reservation.status == 'ACTIVE'}" 
+                                    th:data-reservation-id="${reservation.reservationId}"
+                                    class="btn btn-sm btn-danger cancel-btn">취소</button>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.querySelectorAll('.cancel-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const reservationId = this.getAttribute('data-reservation-id');
+                
+                if (!confirm('정말 예약을 취소하시겠습니까?')) {
+                    return;
+                }
+                
+                fetch('/reservation/' + reservationId + '/cancel', {
+                    method: 'POST'
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        alert('예약이 취소되었습니다.');
+                        location.reload();
+                    } else {
+                        alert(data.message || '취소에 실패했습니다.');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert('취소 중 오류가 발생했습니다.');
+                });
+            });
+        });
+    </script>
+</body>
+</html>
+

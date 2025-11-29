@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>좌석 배치도</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        .seat-grid {
+            display: grid;
+            grid-template-columns: repeat(10, 1fr);
+            gap: 10px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        .seat {
+            aspect-ratio: 1;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+        }
+        .seat.available {
+            background-color: #d4edda;
+            border-color: #28a745;
+        }
+        .seat.reserved {
+            background-color: #f8d7da;
+            border-color: #dc3545;
+            cursor: not-allowed;
+        }
+        .seat:hover.available {
+            background-color: #c3e6cb;
+            transform: scale(1.05);
+        }
+        .seat-info {
+            font-size: 0.8rem;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container-fluid">
+            <a class="navbar-brand" th:href="@{/}">예약 시스템</a>
+            <div class="navbar-nav ms-auto">
+                <a class="nav-link" th:href="@{/classroom}">강의실 목록</a>
+                <a class="nav-link" th:href="@{/mypage}">내 정보</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-5">
+        <h2 th:text="${classroom.name} + ' 좌석 배치도'"></h2>
+        <p class="text-muted" th:text="'예약 날짜: ' + ${#temporals.format(reservationDate, 'yyyy-MM-dd')}"></p>
+        
+        <div class="seat-grid mt-4">
+            <div th:each="row, rowStat : ${seatGrid}">
+                <div th:each="seat, colStat : ${row}" 
+                     th:class="${seat != null && seat.status == 'Reserved' ? 'seat reserved' : 'seat available'}"
+                     th:attr="data-seat-id=${seat != null ? seat.seatId : ''}, 
+                              data-nickname=${seat != null ? (seat.nickname != null ? seat.nickname : '') : ''},
+                              data-seat-id-for-tooltip=${seat != null ? seat.seatId : ''}"
+                     data-bs-toggle="tooltip"
+                     data-bs-html="true">
+                    <div class="seat-info" th:if="${seat != null}">
+                        <div th:text="${seat.seatRow} + '-' + ${seat.seatCol}"></div>
+                        <small th:if="${seat.nickname != null and seat.nickname != ''}" th:text="${seat.nickname}" class="d-block"></small>
+                    </div>
+                    <div class="seat-info" th:if="${seat == null}">
+                        <div>--</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="mt-4">
+            <div class="d-inline-block me-3">
+                <span class="badge bg-success">예약 가능</span>
+            </div>
+            <div class="d-inline-block">
+                <span class="badge bg-danger">예약됨</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- 예약 모달 -->
+    <div class="modal fade" id="reservationModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">좌석 예약</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <p>이 좌석을 예약하시겠습니까?</p>
+                    <p><strong>좌석 번호:</strong> <span id="modalSeatNumber"></span></p>
+                    <p><strong>별명:</strong> <span id="modalNickname"></span></p>
+                    <div class="mb-3">
+                        <label for="reservationDate" class="form-label">예약 날짜</label>
+                        <input type="date" class="form-control" id="reservationDate" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="startTime" class="form-label">시작 시간</label>
+                        <input type="time" class="form-control" id="startTime" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="endTime" class="form-label">종료 시간</label>
+                        <input type="time" class="form-control" id="endTime" required>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">취소</button>
+                    <button type="button" class="btn btn-primary" id="confirmReservation">예약하기</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        let selectedSeatId = null;
+        const reservationDate = '[[${#temporals.format(reservationDate, 'yyyy-MM-dd')}]]';
+        
+        // 오늘 날짜를 기본값으로 설정
+        document.getElementById('reservationDate').value = reservationDate || new Date().toISOString().split('T')[0];
+        
+        // 좌석 클릭 이벤트
+        document.querySelectorAll('.seat.available').forEach(seat => {
+            seat.addEventListener('click', function() {
+                selectedSeatId = this.getAttribute('data-seat-id');
+                const seatNumber = this.querySelector('.seat-info').textContent.trim();
+                const nickname = this.getAttribute('data-nickname') || '없음';
+                
+                document.getElementById('modalSeatNumber').textContent = seatNumber;
+                document.getElementById('modalNickname').textContent = nickname;
+                
+                const modal = new bootstrap.Modal(document.getElementById('reservationModal'));
+                modal.show();
+            });
+        });
+        
+        // 예약 확인 버튼
+        document.getElementById('confirmReservation').addEventListener('click', function() {
+            const date = document.getElementById('reservationDate').value;
+            const startTime = document.getElementById('startTime').value;
+            const endTime = document.getElementById('endTime').value;
+            
+            if (!date || !startTime || !endTime) {
+                alert('모든 필드를 입력해주세요.');
+                return;
+            }
+            
+            const formData = new FormData();
+            formData.append('seatId', selectedSeatId);
+            formData.append('date', date);
+            formData.append('startTime', startTime);
+            formData.append('endTime', endTime);
+            
+            fetch('/reservation', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert('예약이 완료되었습니다.');
+                    location.reload();
+                } else {
+                    alert(data.message || '예약에 실패했습니다.');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('예약 중 오류가 발생했습니다.');
+            });
+        });
+        
+        // 툴팁 초기화 (태그 정보 포함)
+        document.querySelectorAll('[data-seat-id-for-tooltip]').forEach(seatEl => {
+            const seatId = seatEl.getAttribute('data-seat-id-for-tooltip');
+            const nickname = seatEl.getAttribute('data-nickname') || '';
+            
+            // 태그 정보 가져오기
+            fetch('/api/seat/' + seatId + '/tags')
+                .then(response => response.json())
+                .then(data => {
+                    let tooltipContent = '';
+                    if (nickname) {
+                        tooltipContent += '<strong>별명:</strong> ' + nickname + '<br>';
+                    }
+                    if (data.tags && data.tags.length > 0) {
+                        tooltipContent += '<strong>태그:</strong> ' + data.tags.join(', ');
+                    } else {
+                        tooltipContent += nickname || '태그 없음';
+                    }
+                    
+                    seatEl.setAttribute('data-bs-title', tooltipContent);
+                    new bootstrap.Tooltip(seatEl);
+                })
+                .catch(error => {
+                    // 태그 가져오기 실패 시 별명만 표시
+                    let tooltipContent = nickname || '';
+                    seatEl.setAttribute('data-bs-title', tooltipContent);
+                    new bootstrap.Tooltip(seatEl);
+                });
+        });
+    </script>
+</body>
+</html>

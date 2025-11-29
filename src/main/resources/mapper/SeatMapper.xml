@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="gihhyeon.reservation.repository.SeatMapper">
+
+    <select id="findSeatsWithStatusByClassroomId" resultType="SeatStatus">
+        SELECT 
+            s.seat_id,
+            s.classroom_id,
+            s.seat_row,
+            s.seat_col,
+            s.nickname,
+            CASE 
+                WHEN r.reservation_id IS NOT NULL AND r.status = 'ACTIVE' THEN 'Reserved'
+                ELSE 'Available'
+            END AS status,
+            r.reservation_id
+        FROM seats s
+        LEFT JOIN reservations r ON s.seat_id = r.seat_id 
+            AND r.reservation_date = #{date}
+            AND r.status = 'ACTIVE'
+        WHERE s.classroom_id = #{classroomId}
+        ORDER BY s.seat_row, s.seat_col
+    </select>
+
+    <select id="findById" parameterType="Long" resultType="Seat">
+        SELECT seat_id, classroom_id, seat_row, seat_col, nickname, created_at, updated_at
+        FROM seats
+        WHERE seat_id = #{seatId}
+    </select>
+
+    <update id="updateNickname">
+        UPDATE seats
+        SET nickname = #{nickname}, updated_at = CURRENT_TIMESTAMP
+        WHERE seat_id = #{seatId}
+    </update>
+
+</mapper>

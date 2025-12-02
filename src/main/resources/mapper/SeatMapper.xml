@@ -12,7 +12,12 @@
             s.seat_col,
             s.nickname,
             CASE 
-                WHEN r.reservation_id IS NOT NULL AND r.status = 'ACTIVE' THEN 'Reserved'
+                WHEN r.reservation_id IS NOT NULL 
+                     AND r.status = 'ACTIVE'
+                     AND (
+                         r.reservation_date &gt; CURDATE()
+                         OR (r.reservation_date = CURDATE() AND r.end_time &gt; CURTIME())
+                     ) THEN 'Reserved'
                 ELSE 'Available'
             END AS status,
             r.reservation_id
@@ -20,6 +25,10 @@
         LEFT JOIN reservations r ON s.seat_id = r.seat_id 
             AND r.reservation_date = #{date}
             AND r.status = 'ACTIVE'
+            AND (
+                r.reservation_date &gt; CURDATE()
+                OR (r.reservation_date = CURDATE() AND r.end_time &gt; CURTIME())
+            )
         WHERE s.classroom_id = #{classroomId}
         ORDER BY s.seat_row, s.seat_col
     </select>

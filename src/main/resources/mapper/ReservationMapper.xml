@@ -26,7 +26,13 @@
     <select id="findActiveReservationsBySeatIdAndDate" resultType="Reservation">
         SELECT reservation_id, user_id, seat_id, reservation_date, start_time, end_time, status, created_at, updated_at
         FROM reservations
-        WHERE seat_id = #{seatId} AND reservation_date = #{date} AND status = 'ACTIVE'
+        WHERE seat_id = #{seatId} 
+          AND reservation_date = #{date} 
+          AND status = 'ACTIVE'
+          AND (
+              reservation_date &gt; CURDATE()
+              OR (reservation_date = CURDATE() AND end_time &gt; CURTIME())
+          )
     </select>
 
     <delete id="deleteReservation" parameterType="Long">
@@ -45,5 +51,15 @@
         FROM reservations
         WHERE reservation_id = #{reservationId}
     </select>
+
+    <update id="updateExpiredReservations">
+        UPDATE reservations
+        SET status = 'COMPLETED', updated_at = CURRENT_TIMESTAMP
+        WHERE status = 'ACTIVE'
+          AND (
+              reservation_date &lt; CURDATE()
+              OR (reservation_date = CURDATE() AND end_time &lt; CURTIME())
+          )
+    </update>
 
 </mapper>

@@ -17,5 +17,6 @@ public interface ReservationMapper {
     void updateReservationStatus(@Param("reservationId") Long reservationId, @Param("status") String status);
     Optional<Reservation> findById(Long reservationId);
     List<Reservation> findActiveReservationsBySeatIdAndDate(@Param("seatId") Long seatId, @Param("date") LocalDate date);
+    void updateExpiredReservations();
 }
 

@@ -33,6 +33,11 @@
             border-color: #dc3545;
             cursor: not-allowed;
         }
+        .seat.my-reservation {
+            background-color: #cfe2ff;
+            border-color: #0d6efd;
+            cursor: not-allowed;
+        }
         .seat:hover.available {
             background-color: #c3e6cb;
             transform: scale(1.05);
@@ -61,15 +66,18 @@
             <div class="d-inline-block me-3">
                 <span class="badge bg-success">예약 가능</span>
             </div>
+            <div class="d-inline-block me-3">
+                <span class="badge bg-danger">다른 사람 예약</span>
+            </div>
             <div class="d-inline-block">
-                <span class="badge bg-danger">예약됨</span>
+                <span class="badge bg-primary">내 예약</span>
             </div>
         </div>
         
         <div class="seat-grid mt-4">
             <div th:each="row, rowStat : ${seatGrid}">
                 <div th:each="seat, colStat : ${row}" 
-                     th:class="${seat != null && seat.status == 'Reserved' ? 'seat reserved' : 'seat available'}"
+                     th:class="${seat != null && seat.status == 'Reserved' ? (seat.userId == userId ? 'seat my-reservation' : 'seat reserved') : 'seat available'}"
                      th:attr="data-seat-id=${seat != null ? seat.seatId : ''}, 
                               data-nickname=${seat != null ? (seat.nickname != null ? seat.nickname : '') : ''},
                               data-seat-id-for-tooltip=${seat != null ? seat.seatId : ''}"

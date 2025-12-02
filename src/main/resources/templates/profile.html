@@ -47,6 +47,7 @@
                         <td>
                             <span th:if="${reservation.status == 'ACTIVE'}" class="badge bg-success">활성</span>
                             <span th:if="${reservation.status == 'CANCELLED'}" class="badge bg-secondary">취소됨</span>
+                            <span th:if="${reservation.status == 'COMPLETED'}" class="badge bg-info">완료됨</span>
                         </td>
                         <td>
                             <button th:if="${reservation.status == 'ACTIVE'}" 

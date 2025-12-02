@@ -20,7 +20,8 @@
                      ) THEN 'Reserved'
                 ELSE 'Available'
             END AS status,
-            r.reservation_id
+            r.reservation_id,
+            r.user_id AS userId
         FROM seats s
         LEFT JOIN reservations r ON s.seat_id = r.seat_id 
             AND r.reservation_date = #{date}
@@ -34,7 +35,7 @@
     </select>
 
     <select id="findById" parameterType="Long" resultType="Seat">
-        SELECT seat_id, classroom_id, seat_row, seat_col, nickname, created_at, updated_at
+        SELECT seat_id, classroom_id, seat_row, seat_col, nickname, created_at, updated_at, version
         FROM seats
         WHERE seat_id = #{seatId}
     </select>
@@ -43,6 +44,14 @@
         UPDATE seats
         SET nickname = #{nickname}, updated_at = CURRENT_TIMESTAMP
         WHERE seat_id = #{seatId}
+    </update>
+
+    <update id="updateSeatVersionWithOptimisticLock">
+        UPDATE seats
+        SET version = version + 1,
+            updated_at = CURRENT_TIMESTAMP
+        WHERE seat_id = #{seatId}
+          AND version = #{version}
     </update>
 
 </mapper>

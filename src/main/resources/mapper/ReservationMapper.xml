@@ -62,4 +62,16 @@
           )
     </update>
 
+    <select id="findActiveReservationsByUserIdAndDate" resultType="Reservation">
+        SELECT reservation_id, user_id, seat_id, reservation_date, start_time, end_time, status, created_at, updated_at
+        FROM reservations
+        WHERE user_id = #{userId}
+          AND reservation_date = #{date}
+          AND status = 'ACTIVE'
+          AND (
+              reservation_date &gt; CURDATE()
+              OR (reservation_date = CURDATE() AND end_time &gt; CURTIME())
+          )
+    </select>
+
 </mapper>

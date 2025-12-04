@@ -46,20 +46,36 @@ public class ReservationService {
             throw new IllegalStateException("이미 예약된 좌석입니다.");
         }
         
-        // 3. 낙관적 락을 이용한 업데이트 시도
+        // 3. 사용자가 같은 날짜에 겹치는 시간대에 다른 예약이 있는지 확인
+        List<Reservation> userActiveReservations = reservationMapper.findActiveReservationsByUserIdAndDate(userId, date);
+        
+        for (Reservation existingReservation : userActiveReservations) {
+            if (isTimeOverlapping(
+                    startTime, endTime,
+                    existingReservation.getStartTime(), existingReservation.getEndTime()
+            )) {
+                throw new IllegalStateException(
+                    String.format("해당 시간대(%s ~ %s)에 이미 다른 좌석을 예약하셨습니다. (예약된 시간: %s ~ %s)",
+                        startTime, endTime,
+                        existingReservation.getStartTime(), existingReservation.getEndTime())
+                );
+            }
+        }
+        
+        // 4. 낙관적 락을 이용한 업데이트 시도
         // 파라미터: 대상 seatId, 그리고 '조회했던 version'
         int updatedRows = seatMapper.updateSeatVersionWithOptimisticLock(
                 seat.getSeatId(),
                 seat.getVersion()
         );
         
-        // 4. 결과 확인
+        // 5. 결과 확인
         if (updatedRows == 0) {
             // DB의 버전이 내가 가진 버전과 다름 -> 누군가 중간에 수정함
             throw new RuntimeException("다른 사용자가 방금 이 좌석을 예약했습니다. 다시 시도해주세요.");
         }
         
-        // 5. 예약 테이블에 Insert
+        // 6. 예약 테이블에 Insert
         Reservation reservation = Reservation.builder()
                 .userId(userId)
                 .seatId(seatId)
@@ -139,5 +155,20 @@ public class ReservationService {
         }
         
         return false;
+    }
+
+    /**
+     * 두 시간대가 겹치는지 확인
+     * @param start1 첫 번째 시간대 시작 시간
+     * @param end1 첫 번째 시간대 종료 시간
+     * @param start2 두 번째 시간대 시작 시간
+     * @param end2 두 번째 시간대 종료 시간
+     * @return 겹치면 true, 겹치지 않으면 false
+     */
+    private boolean isTimeOverlapping(LocalTime start1, LocalTime end1, LocalTime start2, LocalTime end2) {
+        // 두 시간대가 겹치는 조건: start1 < end2 && start2 < end1
+        // 즉, 첫 번째 시간대의 시작이 두 번째 시간대의 종료보다 이전이고,
+        // 두 번째 시간대의 시작이 첫 번째 시간대의 종료보다 이전이면 겹침
+        return start1.isBefore(end2) && start2.isBefore(end1);
     }
 }

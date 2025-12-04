@@ -33,17 +33,21 @@ public class ReservationService {
         }
         
         // 동시성 테스트를 위한 일시적 지연 (테스트용)
-        try {
-            Thread.sleep(3000); // 3000ms = 3초 멈춤
-        } catch (InterruptedException e) {
-            e.printStackTrace();
-        }
+//        try {
+//            Thread.sleep(3000); // 3000ms = 3초 멈춤
+//        } catch (InterruptedException e) {
+//            e.printStackTrace();
+//        }
         
         // 2. 해당 좌석의 해당 날짜에 이미 예약이 있는지 확인
         List<Reservation> existingReservations = reservationMapper.findActiveReservationsBySeatIdAndDate(seatId, date);
         
         if (!existingReservations.isEmpty()) {
-            throw new IllegalStateException("이미 예약된 좌석입니다.");
+            Reservation existingReservation = existingReservations.get(0);
+            // 다른 사람이 예약한 경우
+            if (!existingReservation.getUserId().equals(userId)) {
+                throw new IllegalStateException("다른 사용자가 이미 이 좌석을 예약했습니다.");
+            }
         }
         
         // 3. 사용자가 같은 날짜에 겹치는 시간대에 다른 예약이 있는지 확인

@@ -22,8 +22,3 @@ public class Review {
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
 }
-
-
-
-
-

@@ -11,7 +11,7 @@
             COUNT(r.reservation_id) AS reservation_count,
             ROW_NUMBER() OVER (ORDER BY COUNT(r.reservation_id) DESC) AS `rank`
         FROM users u
-        LEFT JOIN reservations r ON u.user_id = r.user_id AND r.status = 'ACTIVE'
+        LEFT JOIN reservations r ON u.user_id = r.user_id
         GROUP BY u.user_id, u.name
         ORDER BY reservation_count DESC
         LIMIT #{limit}
@@ -20,7 +20,7 @@
     <select id="countReservationsByUserId" parameterType="String" resultType="Long">
         SELECT COUNT(*)
         FROM reservations
-        WHERE user_id = #{userId} AND status = 'ACTIVE'
+        WHERE user_id = #{userId}
     </select>
 
 </mapper>

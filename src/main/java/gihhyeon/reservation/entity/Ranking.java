@@ -16,7 +16,3 @@ public class Ranking {
     private Integer rank;
 }
 
-
-
-
-

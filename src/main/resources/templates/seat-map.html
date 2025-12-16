@@ -76,7 +76,7 @@
         <div class="mt-2">
             <small class="text-muted">
                 💡 <strong>좌석 클릭:</strong> 예약하기 | 
-                <strong>더블클릭 또는 우클릭:</strong> 리뷰 보기
+                <strong>좌석 우클릭:</strong> 리뷰 보기
             </small>
         </div>
         
@@ -279,16 +279,8 @@
             });
         });
 
-        // 좌석 더블클릭 또는 우클릭 이벤트 (리뷰 모달)
+        // 우클릭 이벤트 (리뷰 모달)
         document.querySelectorAll('.seat').forEach(seat => {
-            // 더블클릭으로 리뷰 보기
-            seat.addEventListener('dblclick', function(e) {
-                e.preventDefault();
-                const seatId = this.getAttribute('data-seat-id');
-                if (seatId) {
-                    showReviewModal(seatId);
-                }
-            });
 
             // 우클릭으로 리뷰 보기
             seat.addEventListener('contextmenu', function(e) {

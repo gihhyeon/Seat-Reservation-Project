@@ -1,20 +1,69 @@
 package gihhyeon.reservation.controller;
 
+import gihhyeon.reservation.entity.Reservation;
+import gihhyeon.reservation.entity.Review;
 import gihhyeon.reservation.service.ReviewService;
+import gihhyeon.reservation.service.ReservationService;
+import gihhyeon.reservation.service.SeatService;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Map;
+import java.util.Optional;
 
-@RestController
+@Controller
 @RequiredArgsConstructor
 public class ReviewController {
 
     private final ReviewService reviewService;
+    private final ReservationService reservationService;
+    private final SeatService seatService;
+
+    @GetMapping("/review/{reservationId}")
+    public String reviewForm(@PathVariable Long reservationId, 
+                            HttpServletRequest request, 
+                            Model model) {
+        String userId = getUserIdFromCookie(request);
+        if (userId == null) {
+            return "redirect:/login";
+        }
+
+        Optional<Reservation> reservationOpt = reservationService.getReservationById(reservationId);
+        if (reservationOpt.isEmpty()) {
+            model.addAttribute("error", "예약을 찾을 수 없습니다.");
+            return "redirect:/mypage";
+        }
+
+        Reservation reservation = reservationOpt.get();
+        if (!reservation.getUserId().equals(userId)) {
+            model.addAttribute("error", "본인의 예약만 리뷰를 작성할 수 있습니다.");
+            return "redirect:/mypage";
+        }
+
+        // 이미 리뷰가 작성되었는지 확인
+        Optional<Review> existingReview = reviewService.getReviewByReservationId(reservationId);
+        if (existingReview.isPresent()) {
+            model.addAttribute("error", "이미 리뷰가 작성되었습니다.");
+            return "redirect:/mypage";
+        }
+
+        // 예약이 완료되었는지 확인
+        if (!"COMPLETED".equals(reservation.getStatus())) {
+            model.addAttribute("error", "완료된 예약만 리뷰를 작성할 수 있습니다.");
+            return "redirect:/mypage";
+        }
+
+        model.addAttribute("reservation", reservation);
+        model.addAttribute("userId", userId);
+        return "review-form";
+    }
 
     @PostMapping("/review")
+    @ResponseBody
     public ResponseEntity<Map<String, Object>> createReview(
             @RequestParam Long reservationId,
             @RequestParam Integer rating,
@@ -33,6 +82,29 @@ public class ReviewController {
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(Map.of("success", false, "message", e.getMessage()));
         }
+    }
+
+    @GetMapping("/reviews/my")
+    public String myReviews(HttpServletRequest request, Model model) {
+        String userId = getUserIdFromCookie(request);
+        if (userId == null) {
+            return "redirect:/login";
+        }
+
+        var reviews = reviewService.getReviewsByUserId(userId);
+        model.addAttribute("reviews", reviews);
+        model.addAttribute("userId", userId);
+        return "review-list";
+    }
+
+    @GetMapping("/reviews/seat/{seatId}")
+    public String seatReviews(@PathVariable Long seatId, Model model) {
+        var reviews = reviewService.getReviewsBySeatId(seatId);
+        var seat = seatService.getSeatById(seatId);
+        
+        model.addAttribute("reviews", reviews);
+        model.addAttribute("seat", seat);
+        return "review-list";
     }
 
     @GetMapping("/api/seat/{seatId}/tags")

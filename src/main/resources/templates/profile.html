@@ -18,7 +18,10 @@
     </nav>
 
     <div class="container mt-5">
-        <h2 class="mb-4">내 예약 목록</h2>
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2>내 예약 목록</h2>
+            <a th:href="@{/reviews/my}" class="btn btn-outline-primary">내 리뷰 보기</a>
+        </div>
         
         <div th:if="${reservations == null || reservations.isEmpty()}" class="alert alert-info">
             예약 내역이 없습니다.
@@ -53,6 +56,12 @@
                             <button th:if="${reservation.status == 'ACTIVE'}" 
                                     th:data-reservation-id="${reservation.reservationId}"
                                     class="btn btn-sm btn-danger cancel-btn">취소</button>
+                            <a th:if="${reservation.status == 'COMPLETED' and !hasReviewMap.get(reservation.reservationId)}"
+                               th:href="@{/review/{id}(id=${reservation.reservationId})}"
+                               class="btn btn-sm btn-primary">리뷰 작성</a>
+                            <a th:if="${reservation.status == 'COMPLETED' and hasReviewMap.get(reservation.reservationId)}"
+                               th:href="@{/reviews/my}"
+                               class="btn btn-sm btn-info">리뷰 보기</a>
                         </td>
                     </tr>
                 </tbody>

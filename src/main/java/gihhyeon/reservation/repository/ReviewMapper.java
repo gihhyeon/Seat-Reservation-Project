@@ -12,6 +12,7 @@ public interface ReviewMapper {
     void insertReview(Review review);
     Optional<Review> findByReservationId(Long reservationId);
     List<Review> findBySeatId(Long seatId);
+    List<Review> findByUserId(String userId);
     List<String> findRecentTagsBySeatId(@Param("seatId") Long seatId, @Param("limit") int limit);
 }
 

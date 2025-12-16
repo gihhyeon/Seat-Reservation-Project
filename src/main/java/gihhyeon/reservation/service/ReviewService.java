@@ -69,8 +69,16 @@ public class ReviewService {
         }
     }
 
+    public Optional<Review> getReviewByReservationId(Long reservationId) {
+        return reviewMapper.findByReservationId(reservationId);
+    }
+
     public List<Review> getReviewsBySeatId(Long seatId) {
         return reviewMapper.findBySeatId(seatId);
+    }
+
+    public List<Review> getReviewsByUserId(String userId) {
+        return reviewMapper.findByUserId(userId);
     }
 
     public List<String> getRecentTagsBySeatId(Long seatId, int limit) {

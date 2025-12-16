@@ -100,7 +100,18 @@ public class ReservationController {
         }
 
         List<Reservation> reservations = reservationService.getReservationsByUserId(userId);
+        
+        // 각 예약에 대해 리뷰 작성 여부 확인
+        Map<Long, Boolean> hasReviewMap = new java.util.HashMap<>();
+        for (Reservation reservation : reservations) {
+            if ("COMPLETED".equals(reservation.getStatus())) {
+                var reviewOpt = reviewService.getReviewByReservationId(reservation.getReservationId());
+                hasReviewMap.put(reservation.getReservationId(), reviewOpt.isPresent());
+            }
+        }
+        
         model.addAttribute("reservations", reservations);
+        model.addAttribute("hasReviewMap", hasReviewMap);
         model.addAttribute("userId", userId);
 
         return "profile";

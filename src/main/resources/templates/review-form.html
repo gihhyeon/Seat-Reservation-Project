@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>리뷰 작성</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        .rating-stars {
+            font-size: 2rem;
+            cursor: pointer;
+            color: #ffc107;
+        }
+        .rating-stars .star {
+            display: inline-block;
+            margin-right: 5px;
+            transition: transform 0.2s;
+        }
+        .rating-stars .star:hover {
+            transform: scale(1.2);
+        }
+        .tag-suggestions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 10px;
+        }
+        .tag-badge {
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .tag-badge:hover {
+            transform: scale(1.1);
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container-fluid">
+            <a class="navbar-brand" th:href="@{/}">예약 시스템</a>
+            <div class="navbar-nav ms-auto">
+                <a class="nav-link" th:href="@{/classroom}">강의실 목록</a>
+                <a class="nav-link" th:href="@{/mypage}">내 정보</a>
+                <a class="nav-link" th:href="@{/}">홈</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-5">
+        <div class="row justify-content-center">
+            <div class="col-md-8">
+                <h2 class="mb-4">리뷰 작성</h2>
+                
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title mb-3">예약 정보</h5>
+                        <div class="mb-4">
+                            <p><strong>예약 ID:</strong> <span th:text="${reservation.reservationId}"></span></p>
+                            <p><strong>좌석 ID:</strong> <span th:text="${reservation.seatId}"></span></p>
+                            <p><strong>예약 날짜:</strong> <span th:text="${#temporals.format(reservation.reservationDate, 'yyyy-MM-dd')}"></span></p>
+                            <p><strong>시간:</strong> 
+                                <span th:text="${#temporals.format(reservation.startTime, 'HH:mm')}"></span> ~ 
+                                <span th:text="${#temporals.format(reservation.endTime, 'HH:mm')}"></span>
+                            </p>
+                        </div>
+
+                        <form id="reviewForm">
+                            <input type="hidden" name="reservationId" th:value="${reservation.reservationId}">
+                            
+                            <div class="mb-4">
+                                <label class="form-label"><strong>평점</strong></label>
+                                <div class="rating-stars" id="ratingStars">
+                                    <span class="star" data-rating="1">☆</span>
+                                    <span class="star" data-rating="2">☆</span>
+                                    <span class="star" data-rating="3">☆</span>
+                                    <span class="star" data-rating="4">☆</span>
+                                    <span class="star" data-rating="5">☆</span>
+                                </div>
+                                <input type="hidden" name="rating" id="ratingInput" value="5" required>
+                                <p class="text-muted mt-2">별을 클릭하여 평점을 선택하세요</p>
+                            </div>
+
+                            <div class="mb-4">
+                                <label for="comment" class="form-label"><strong>리뷰 내용</strong></label>
+                                <textarea class="form-control" id="comment" name="comment" rows="5" 
+                                          placeholder="좌석에 대한 리뷰를 작성해주세요."></textarea>
+                            </div>
+
+                            <div class="mb-4">
+                                <label for="tags" class="form-label"><strong>태그</strong></label>
+                                <input type="text" class="form-control" id="tags" name="tags" 
+                                       placeholder="예: #꿀잠 #조용 #따뜻">
+                                <small class="form-text text-muted">태그는 #으로 구분하여 입력하세요. (예: #꿀잠 #조용)</small>
+                                
+                                <div class="tag-suggestions">
+                                    <span class="badge bg-secondary tag-badge" data-tag="#꿀잠">#꿀잠</span>
+                                    <span class="badge bg-secondary tag-badge" data-tag="#조용">#조용</span>
+                                    <span class="badge bg-secondary tag-badge" data-tag="#따뜻">#따뜻</span>
+                                    <span class="badge bg-secondary tag-badge" data-tag="#추움">#추움</span>
+                                    <span class="badge bg-secondary tag-badge" data-tag="#편안">#편안</span>
+                                    <span class="badge bg-secondary tag-badge" data-tag="#깔끔">#깔끔</span>
+                                </div>
+                            </div>
+
+                            <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                                <a th:href="@{/mypage}" class="btn btn-secondary">취소</a>
+                                <button type="submit" class="btn btn-primary">리뷰 작성</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // 평점 선택 기능
+        const stars = document.querySelectorAll('.star');
+        const ratingInput = document.getElementById('ratingInput');
+        let currentRating = 5;
+
+        stars.forEach((star, index) => {
+            star.addEventListener('click', function() {
+                currentRating = parseInt(this.getAttribute('data-rating'));
+                ratingInput.value = currentRating;
+                updateStars(currentRating);
+            });
+
+            star.addEventListener('mouseenter', function() {
+                const hoverRating = parseInt(this.getAttribute('data-rating'));
+                updateStars(hoverRating);
+            });
+        });
+
+        document.getElementById('ratingStars').addEventListener('mouseleave', function() {
+            updateStars(currentRating);
+        });
+
+        function updateStars(rating) {
+            stars.forEach((star, index) => {
+                if (index < rating) {
+                    star.textContent = '★';
+                } else {
+                    star.textContent = '☆';
+                }
+            });
+        }
+
+        // 초기 평점 설정
+        updateStars(currentRating);
+
+        // 태그 클릭 기능
+        document.querySelectorAll('.tag-badge').forEach(badge => {
+            badge.addEventListener('click', function() {
+                const tag = this.getAttribute('data-tag');
+                const tagsInput = document.getElementById('tags');
+                const currentTags = tagsInput.value.trim();
+                
+                if (currentTags.includes(tag)) {
+                    // 태그가 이미 있으면 제거
+                    tagsInput.value = currentTags.replace(tag, '').replace(/\s+/g, ' ').trim();
+                    this.classList.remove('bg-primary');
+                    this.classList.add('bg-secondary');
+                } else {
+                    // 태그 추가
+                    tagsInput.value = currentTags ? currentTags + ' ' + tag : tag;
+                    this.classList.remove('bg-secondary');
+                    this.classList.add('bg-primary');
+                }
+            });
+        });
+
+        // 폼 제출
+        document.getElementById('reviewForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const formData = new FormData(this);
+            const params = new URLSearchParams();
+            params.append('reservationId', formData.get('reservationId'));
+            params.append('rating', formData.get('rating'));
+            if (formData.get('comment')) {
+                params.append('comment', formData.get('comment'));
+            }
+            if (formData.get('tags')) {
+                params.append('tags', formData.get('tags'));
+            }
+
+            fetch('/review', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                },
+                body: params.toString()
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert('리뷰가 작성되었습니다.');
+                    window.location.href = '/mypage';
+                } else {
+                    alert(data.message || '리뷰 작성에 실패했습니다.');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('리뷰 작성 중 오류가 발생했습니다.');
+            });
+        });
+    </script>
+</body>
+</html>

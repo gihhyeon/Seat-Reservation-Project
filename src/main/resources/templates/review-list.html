@@ -69,14 +69,16 @@
                             </h5>
                             <div class="review-meta">
                                 <span th:if="${seat == null}">
-                                    좌석 ID: 
+                                    좌석 번호:
                                     <a th:href="@{/reviews/seat/{id}(id=${review.seatId})}" 
                                        class="text-decoration-none">
-                                        <strong th:text="${review.seatId}"></strong>
+                                        <strong th:text="${seatMap != null and seatMap.get(review.seatId) != null ? 
+                                                          (seatMap.get(review.seatId).seatRow + '-' + seatMap.get(review.seatId).seatCol) : 
+                                                          ('ID: ' + review.seatId)}"></strong>
                                     </a>
                                 </span>
                                 <span th:if="${seat != null}">
-                                    좌석 ID: <strong th:text="${review.seatId}"></strong>
+                                    좌석: <strong th:text="${seat.seatRow} + '-' + ${seat.seatCol}"></strong>
                                 </span>
                                 <span class="ms-3">작성일: <span th:text="${#temporals.format(review.createdAt, 'yyyy-MM-dd HH:mm')}"></span></span>
                             </div>

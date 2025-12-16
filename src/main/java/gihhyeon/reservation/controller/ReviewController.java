@@ -2,6 +2,7 @@ package gihhyeon.reservation.controller;
 
 import gihhyeon.reservation.entity.Reservation;
 import gihhyeon.reservation.entity.Review;
+import gihhyeon.reservation.entity.Seat;
 import gihhyeon.reservation.service.ReviewService;
 import gihhyeon.reservation.service.ReservationService;
 import gihhyeon.reservation.service.SeatService;
@@ -12,6 +13,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
 
@@ -92,7 +94,20 @@ public class ReviewController {
         }
 
         var reviews = reviewService.getReviewsByUserId(userId);
+        
+        // 각 리뷰의 좌석 정보를 가져와서 Map으로 저장
+        Map<Long, Seat> seatMap = new HashMap<>();
+        for (Review review : reviews) {
+            if (review.getSeatId() != null && !seatMap.containsKey(review.getSeatId())) {
+                Seat seat = seatService.getSeatById(review.getSeatId());
+                if (seat != null) {
+                    seatMap.put(review.getSeatId(), seat);
+                }
+            }
+        }
+        
         model.addAttribute("reviews", reviews);
+        model.addAttribute("seatMap", seatMap);
         model.addAttribute("userId", userId);
         return "review-list";
     }

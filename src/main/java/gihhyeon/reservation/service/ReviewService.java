@@ -81,6 +81,25 @@ public class ReviewService {
         return reviewMapper.findByUserId(userId);
     }
 
+    public Optional<Review> getReviewById(Long reviewId) {
+        return reviewMapper.findById(reviewId);
+    }
+
+    @Transactional
+    public void deleteReview(Long reviewId, String userId) {
+        Optional<Review> reviewOpt = reviewMapper.findById(reviewId);
+        if (reviewOpt.isEmpty()) {
+            throw new IllegalArgumentException("리뷰를 찾을 수 없습니다.");
+        }
+
+        Review review = reviewOpt.get();
+        if (!review.getUserId().equals(userId)) {
+            throw new IllegalStateException("본인의 리뷰만 삭제할 수 있습니다.");
+        }
+
+        reviewMapper.deleteReview(reviewId);
+    }
+
     public List<String> getRecentTagsBySeatId(Long seatId, int limit) {
         return reviewMapper.findRecentTagsBySeatId(seatId, limit);
     }

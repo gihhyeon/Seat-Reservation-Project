@@ -143,6 +143,27 @@ public class ReviewController {
         ));
     }
 
+    @DeleteMapping("/review/{reviewId}")
+    @ResponseBody
+    public ResponseEntity<Map<String, Object>> deleteReview(
+            @PathVariable Long reviewId,
+            HttpServletRequest request) {
+        
+        String userId = getUserIdFromCookie(request);
+        if (userId == null) {
+            return ResponseEntity.status(401).body(Map.of("success", false, "message", "로그인이 필요합니다."));
+        }
+
+        try {
+            reviewService.deleteReview(reviewId, userId);
+            return ResponseEntity.ok(Map.of("success", true));
+        } catch (IllegalArgumentException | IllegalStateException e) {
+            return ResponseEntity.badRequest().body(Map.of("success", false, "message", e.getMessage()));
+        } catch (Exception e) {
+            return ResponseEntity.status(500).body(Map.of("success", false, "message", "리뷰 삭제 중 오류가 발생했습니다."));
+        }
+    }
+
     @GetMapping("/api/seat/{seatId}/tags")
     public ResponseEntity<Map<String, Object>> getSeatTags(@PathVariable Long seatId) {
         var tags = reviewService.getRecentTagsBySeatId(seatId, 3);

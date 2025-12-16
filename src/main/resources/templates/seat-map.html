@@ -69,9 +69,15 @@
             <div class="d-inline-block me-3">
                 <span class="badge bg-danger">다른 사람 예약</span>
             </div>
-            <div class="d-inline-block">
+            <div class="d-inline-block me-3">
                 <span class="badge bg-primary">내 예약</span>
             </div>
+        </div>
+        <div class="mt-2">
+            <small class="text-muted">
+                💡 <strong>좌석 클릭:</strong> 예약하기 | 
+                <strong>더블클릭 또는 우클릭:</strong> 리뷰 보기
+            </small>
         </div>
         
         <div class="seat-grid mt-4">
@@ -127,6 +133,32 @@
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">취소</button>
                     <button type="button" class="btn btn-primary" id="confirmReservation">예약하기</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 리뷰 모달 -->
+    <div class="modal fade" id="reviewModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">좌석 리뷰</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div id="reviewModalContent">
+                        <div class="text-center">
+                            <div class="spinner-border" role="status">
+                                <span class="visually-hidden">Loading...</span>
+                            </div>
+                            <p class="mt-2">리뷰를 불러오는 중...</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <a id="viewAllReviewsLink" href="#" class="btn btn-primary" style="display: none;">전체 리뷰 보기</a>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">닫기</button>
                 </div>
             </div>
         </div>
@@ -221,9 +253,15 @@
         // 페이지 로드 시 시간 옵션 생성
         generateTimeOptions();
         
-        // 좌석 클릭 이벤트
+        // 좌석 클릭 이벤트 (예약 모달)
         document.querySelectorAll('.seat.available').forEach(seat => {
-            seat.addEventListener('click', function() {
+            seat.addEventListener('click', function(e) {
+                // 우클릭은 리뷰 모달로
+                if (e.button === 2 || e.ctrlKey || e.metaKey) {
+                    e.preventDefault();
+                    return;
+                }
+                
                 selectedSeatId = this.getAttribute('data-seat-id');
                 const seatNumber = this.querySelector('.seat-info').textContent.trim();
                 const nickname = this.getAttribute('data-nickname') || '없음';
@@ -240,6 +278,109 @@
                 modal.show();
             });
         });
+
+        // 좌석 더블클릭 또는 우클릭 이벤트 (리뷰 모달)
+        document.querySelectorAll('.seat').forEach(seat => {
+            // 더블클릭으로 리뷰 보기
+            seat.addEventListener('dblclick', function(e) {
+                e.preventDefault();
+                const seatId = this.getAttribute('data-seat-id');
+                if (seatId) {
+                    showReviewModal(seatId);
+                }
+            });
+
+            // 우클릭으로 리뷰 보기
+            seat.addEventListener('contextmenu', function(e) {
+                e.preventDefault();
+                const seatId = this.getAttribute('data-seat-id');
+                if (seatId) {
+                    showReviewModal(seatId);
+                }
+            });
+        });
+
+        // 날짜 포맷 함수
+        function formatDate(dateString) {
+            if (!dateString) return '';
+            const date = new Date(dateString);
+            const year = date.getFullYear();
+            const month = String(date.getMonth() + 1).padStart(2, '0');
+            const day = String(date.getDate()).padStart(2, '0');
+            const hours = String(date.getHours()).padStart(2, '0');
+            const minutes = String(date.getMinutes()).padStart(2, '0');
+            return `${year}-${month}-${day} ${hours}:${minutes}`;
+        }
+
+        // 리뷰 모달 표시 함수
+        function showReviewModal(seatId) {
+            const reviewModalContent = document.getElementById('reviewModalContent');
+            const viewAllReviewsLink = document.getElementById('viewAllReviewsLink');
+            
+            // 로딩 표시
+            reviewModalContent.innerHTML = `
+                <div class="text-center">
+                    <div class="spinner-border" role="status">
+                        <span class="visually-hidden">Loading...</span>
+                    </div>
+                    <p class="mt-2">리뷰를 불러오는 중...</p>
+                </div>
+            `;
+            
+            viewAllReviewsLink.style.display = 'none';
+            viewAllReviewsLink.href = '/reviews/seat/' + seatId;
+            
+            // 리뷰 모달 표시
+            const modal = new bootstrap.Modal(document.getElementById('reviewModal'));
+            modal.show();
+            
+            // 리뷰 데이터 가져오기
+            fetch('/api/reviews/seat/' + seatId)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.reviews && data.reviews.length > 0) {
+                        let html = '<div class="mb-3">';
+                        if (data.averageRating) {
+                            html += `<h6>평균 평점: <span class="text-warning">${'★'.repeat(Math.round(data.averageRating))}</span> ${data.averageRating.toFixed(1)}점 (${data.reviews.length}개 리뷰)</h6>`;
+                        }
+                        html += '</div>';
+                        
+                        html += '<div class="review-list" style="max-height: 400px; overflow-y: auto;">';
+                        data.reviews.forEach(review => {
+                            html += `
+                                <div class="card mb-3">
+                                    <div class="card-body">
+                                        <div class="d-flex justify-content-between align-items-start mb-2">
+                                            <div>
+                                                <span class="text-warning">${'★'.repeat(review.rating)}${'☆'.repeat(5 - review.rating)}</span>
+                                                <span class="ms-2">${review.rating}점</span>
+                                            </div>
+                                            <small class="text-muted">${formatDate(review.createdAt)}</small>
+                                        </div>
+                                        ${review.comment ? `<p class="card-text">${review.comment}</p>` : ''}
+                                        ${review.tags ? `
+                                            <div class="mt-2">
+                                                ${review.tags.split(' ').filter(tag => tag.trim()).map(tag => 
+                                                    `<span class="badge bg-primary me-1">${tag}</span>`
+                                                ).join('')}
+                                            </div>
+                                        ` : ''}
+                                    </div>
+                                </div>
+                            `;
+                        });
+                        html += '</div>';
+                        reviewModalContent.innerHTML = html;
+                        viewAllReviewsLink.style.display = 'inline-block';
+                    } else {
+                        reviewModalContent.innerHTML = '<div class="alert alert-info">이 좌석에 대한 리뷰가 없습니다.</div>';
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    reviewModalContent.innerHTML = '<div class="alert alert-danger">리뷰를 불러오는 중 오류가 발생했습니다.</div>';
+                });
+        }
         
         // 예약 확인 버튼
         document.getElementById('confirmReservation').addEventListener('click', function() {

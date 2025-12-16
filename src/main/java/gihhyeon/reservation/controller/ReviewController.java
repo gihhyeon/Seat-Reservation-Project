@@ -107,6 +107,27 @@ public class ReviewController {
         return "review-list";
     }
 
+    @GetMapping("/api/reviews/seat/{seatId}")
+    @ResponseBody
+    public ResponseEntity<Map<String, Object>> getSeatReviews(@PathVariable Long seatId) {
+        var reviews = reviewService.getReviewsBySeatId(seatId);
+        
+        // 평균 평점 계산
+        double averageRating = 0.0;
+        if (!reviews.isEmpty()) {
+            averageRating = reviews.stream()
+                    .mapToInt(Review::getRating)
+                    .average()
+                    .orElse(0.0);
+        }
+        
+        return ResponseEntity.ok(Map.of(
+            "reviews", reviews,
+            "averageRating", averageRating,
+            "totalCount", reviews.size()
+        ));
+    }
+
     @GetMapping("/api/seat/{seatId}/tags")
     public ResponseEntity<Map<String, Object>> getSeatTags(@PathVariable Long seatId) {
         var tags = reviewService.getRecentTagsBySeatId(seatId, 3);

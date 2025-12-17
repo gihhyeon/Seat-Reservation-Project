@@ -494,26 +494,26 @@
             });
         });
         
-        // 툴팁 초기화 (태그 정보 포함)
+        // 툴팁 초기화 (리뷰 존재 여부)
         document.querySelectorAll('[data-seat-id-for-tooltip]').forEach(seatEl => {
             const seatId = seatEl.getAttribute('data-seat-id-for-tooltip');
             
-            // 태그 정보 가져오기
-            fetch('/api/seat/' + seatId + '/tags')
+            // 리뷰 존재 여부 확인
+            fetch('/api/seat/' + seatId + '/review-status')
                 .then(response => response.json())
                 .then(data => {
                     let tooltipContent = '';
-                    if (data.tags && data.tags.length > 0) {
-                        tooltipContent += '<strong>태그:</strong> ' + data.tags.join(', ');
+                    if (data.hasReview) {
+                        tooltipContent = '리뷰 존재';
                     } else {
-                        tooltipContent = '태그 없음';
+                        tooltipContent = '리뷰 없음';
                     }
                     
                     seatEl.setAttribute('data-bs-title', tooltipContent);
                     new bootstrap.Tooltip(seatEl);
                 })
                 .catch(error => {
-                    seatEl.setAttribute('data-bs-title', '태그 없음');
+                    seatEl.setAttribute('data-bs-title', '리뷰 없음');
                     new bootstrap.Tooltip(seatEl);
                 });
         });

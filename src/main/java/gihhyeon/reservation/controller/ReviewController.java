@@ -164,6 +164,14 @@ public class ReviewController {
         }
     }
 
+    @GetMapping("/api/seat/{seatId}/review-status")
+    @ResponseBody
+    public ResponseEntity<Map<String, Object>> getSeatReviewStatus(@PathVariable Long seatId) {
+        var reviews = reviewService.getReviewsBySeatId(seatId);
+        boolean hasReview = !reviews.isEmpty();
+        return ResponseEntity.ok(Map.of("hasReview", hasReview));
+    }
+
     @GetMapping("/api/seat/{seatId}/tags")
     public ResponseEntity<Map<String, Object>> getSeatTags(@PathVariable Long seatId) {
         var tags = reviewService.getRecentTagsBySeatId(seatId, 3);

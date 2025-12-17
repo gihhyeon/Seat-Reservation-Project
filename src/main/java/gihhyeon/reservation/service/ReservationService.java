@@ -163,11 +163,7 @@ public class ReservationService {
 
     /**
      * 두 시간대가 겹치는지 확인
-     * @param start1 첫 번째 시간대 시작 시간
-     * @param end1 첫 번째 시간대 종료 시간
-     * @param start2 두 번째 시간대 시작 시간
-     * @param end2 두 번째 시간대 종료 시간
-     * @return 겹치면 true, 겹치지 않으면 false
+     * 겹치면 true, 겹치지 않으면 false
      */
     private boolean isTimeOverlapping(LocalTime start1, LocalTime end1, LocalTime start2, LocalTime end2) {
         // 두 시간대가 겹치는 조건: start1 < end2 && start2 < end1

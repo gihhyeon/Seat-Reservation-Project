@@ -7,6 +7,7 @@ import gihhyeon.reservation.service.SeatService;
 import gihhyeon.reservation.service.ClassroomService;
 import gihhyeon.reservation.service.ReviewService;
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.Cookie;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
@@ -17,6 +18,8 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.List;
 import java.util.Map;
+import java.util.HashMap;
+
 
 @Controller
 @RequiredArgsConstructor
@@ -115,7 +118,7 @@ public class ReservationController {
         List<Reservation> reservations = reservationService.getReservationsByUserId(userId);
         
         // 각 예약에 대해 리뷰 작성 여부 확인
-        Map<Long, Boolean> hasReviewMap = new java.util.HashMap<>();
+        Map<Long, Boolean> hasReviewMap = new HashMap<>();
         for (Reservation reservation : reservations) {
             if ("COMPLETED".equals(reservation.getStatus())) {
                 var reviewOpt = reviewService.getReviewByReservationId(reservation.getReservationId());
@@ -150,9 +153,9 @@ public class ReservationController {
     }
 
     private String getUserIdFromCookie(HttpServletRequest request) {
-        jakarta.servlet.http.Cookie[] cookies = request.getCookies();
+        Cookie[] cookies = request.getCookies();
         if (cookies != null) {
-            for (jakarta.servlet.http.Cookie cookie : cookies) {
+            for (Cookie cookie : cookies) {
                 if ("userId".equals(cookie.getName())) {
                     return cookie.getValue();
                 }

@@ -7,6 +7,7 @@ import gihhyeon.reservation.service.ReviewService;
 import gihhyeon.reservation.service.ReservationService;
 import gihhyeon.reservation.service.SeatService;
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.Cookie;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
@@ -179,9 +180,9 @@ public class ReviewController {
     }
 
     private String getUserIdFromCookie(HttpServletRequest request) {
-        jakarta.servlet.http.Cookie[] cookies = request.getCookies();
+        Cookie[] cookies = request.getCookies();
         if (cookies != null) {
-            for (jakarta.servlet.http.Cookie cookie : cookies) {
+            for (Cookie cookie : cookies) {
                 if ("userId".equals(cookie.getName())) {
                     return cookie.getValue();
                 }

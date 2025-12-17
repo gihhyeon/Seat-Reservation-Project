@@ -4,13 +4,13 @@
 
 <mapper namespace="gihhyeon.reservation.repository.UserMapper">
 
-    <insert id="insertUser" parameterType="User">
+    <insert id="insertUser" parameterType="User" useGeneratedKeys="true" keyProperty="id">
         INSERT INTO users (user_id, password, name, email)
         VALUES (#{userId}, #{password}, #{name}, #{email})
     </insert>
 
     <select id="findByUserId" parameterType="String" resultType="User">
-        SELECT user_id, password, name, email, created_at, updated_at
+        SELECT id, user_id, password, name, email, created_at, updated_at
         FROM users
         WHERE user_id = #{userId}
     </select>

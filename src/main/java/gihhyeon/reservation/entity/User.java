@@ -12,7 +12,8 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 @AllArgsConstructor
 public class User {
-    private String userId;
+    private Long id;  // PK
+    private String userId;  // 로그인용 ID
     private String password;
     private String name;
     private String email;

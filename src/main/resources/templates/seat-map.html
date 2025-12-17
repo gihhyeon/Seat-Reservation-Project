@@ -120,7 +120,6 @@
                 <div th:each="seat, colStat : ${row}" 
                      th:class="${seat != null && (seat.status == 'Reserved' || seat.status == 'MyReservation') ? (seat.status == 'MyReservation' || seat.userId == userId ? 'seat my-reservation' : 'seat reserved') : 'seat available'}"
                      th:attr="data-seat-id=${seat != null ? seat.seatId : ''}, 
-                              data-nickname=${seat != null ? (seat.nickname != null ? seat.nickname : '') : ''},
                               data-seat-id-for-tooltip=${seat != null ? seat.seatId : ''}"
                      data-bs-toggle="tooltip"
                      data-bs-html="true">
@@ -146,7 +145,6 @@
                 <div class="modal-body">
                     <p>이 좌석을 예약하시겠습니까?</p>
                     <p><strong>좌석 번호:</strong> <span id="modalSeatNumber"></span></p>
-                    <p><strong>별명:</strong> <span id="modalNickname"></span></p>
                     <div class="alert alert-info">
                         <strong>예약 시간:</strong> 
                         <span id="modalTimeRange"></span>
@@ -352,10 +350,8 @@
                 // 좌석 번호만 가져오기 (첫 번째 div의 텍스트만)
                 const seatInfoDiv = this.querySelector('.seat-info > div:first-child');
                 const seatNumber = seatInfoDiv ? seatInfoDiv.textContent.trim() : '';
-                const nickname = this.getAttribute('data-nickname') || '없음';
                 
                 document.getElementById('modalSeatNumber').textContent = seatNumber;
-                document.getElementById('modalNickname').textContent = nickname;
                 document.getElementById('modalTimeRange').textContent = 
                     selectedTimeRange.startTime + ' ~ ' + selectedTimeRange.endTime;
                 document.getElementById('modalReservationDate').value = selectedTimeRange.date;
@@ -501,22 +497,15 @@
         // 툴팁 초기화 (태그 정보 포함)
         document.querySelectorAll('[data-seat-id-for-tooltip]').forEach(seatEl => {
             const seatId = seatEl.getAttribute('data-seat-id-for-tooltip');
-            const nickname = seatEl.getAttribute('data-nickname') || '';
             
             // 태그 정보 가져오기
             fetch('/api/seat/' + seatId + '/tags')
                 .then(response => response.json())
                 .then(data => {
                     let tooltipContent = '';
-                    if (nickname) {
-                        tooltipContent += '<strong>별명:</strong> ' + nickname;
-                    }
                     if (data.tags && data.tags.length > 0) {
-                        if (nickname) {
-                            tooltipContent += '<br>';
-                        }
                         tooltipContent += '<strong>태그:</strong> ' + data.tags.join(', ');
-                    } else if (!nickname) {
+                    } else {
                         tooltipContent = '태그 없음';
                     }
                     
@@ -524,9 +513,7 @@
                     new bootstrap.Tooltip(seatEl);
                 })
                 .catch(error => {
-                    // 태그 가져오기 실패 시 별명만 표시
-                    let tooltipContent = nickname || '';
-                    seatEl.setAttribute('data-bs-title', tooltipContent);
+                    seatEl.setAttribute('data-bs-title', '태그 없음');
                     new bootstrap.Tooltip(seatEl);
                 });
         });

@@ -45,9 +45,6 @@
         <div th:if="${seat != null}" class="alert alert-info">
             <strong>좌석 정보:</strong> 
             <span th:text="${seat.seatRow} + '-' + ${seat.seatCol}"></span>
-            <span th:if="${seat.nickname != null and seat.nickname != ''}">
-                (<span th:text="${seat.nickname}"></span>)
-            </span>
         </div>
 
         <div th:if="${reviews == null || reviews.isEmpty()}" class="alert alert-info">

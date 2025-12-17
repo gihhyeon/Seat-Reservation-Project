@@ -27,10 +27,6 @@ public class SeatService {
     public Seat getSeatById(Long seatId) {
         return seatMapper.findById(seatId);
     }
-
-    public void updateSeatNickname(Long seatId, String nickname) {
-        seatMapper.updateNickname(seatId, nickname);
-    }
 }
 
 

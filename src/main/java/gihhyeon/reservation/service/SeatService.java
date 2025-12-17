@@ -7,6 +7,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
+import java.time.LocalTime;
 import java.util.List;
 
 @Service
@@ -17,6 +18,10 @@ public class SeatService {
 
     public List<SeatStatus> getSeatsWithStatus(Long classroomId, LocalDate date) {
         return seatMapper.findSeatsWithStatusByClassroomId(classroomId, date);
+    }
+
+    public List<SeatStatus> getSeatsWithStatusByTime(Long classroomId, LocalDate date, LocalTime startTime, LocalTime endTime, String userId) {
+        return seatMapper.findSeatsWithStatusByClassroomIdAndTime(classroomId, date, startTime, endTime, userId);
     }
 
     public Seat getSeatById(Long seatId) {

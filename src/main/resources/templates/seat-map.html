@@ -62,6 +62,41 @@
     <div class="container mt-5">
         <h2 th:text="${classroom.name} + ' 좌석 배치도'"></h2>
         <p class="text-muted" th:text="'예약 날짜: ' + ${#temporals.format(reservationDate, 'yyyy-MM-dd')}"></p>
+        
+        <!-- 시간대 선택 영역 -->
+        <div class="card mt-4 mb-4">
+            <div class="card-body">
+                <h5 class="card-title">시간대 선택</h5>
+                <div class="row">
+                    <div class="col-md-3 mb-3">
+                        <label for="timeSelectDate" class="form-label">예약 날짜</label>
+                        <input type="date" class="form-control" id="timeSelectDate" 
+                               th:value="${#temporals.format(reservationDate, 'yyyy-MM-dd')}">
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <label for="timeSelectStart" class="form-label">시작 시간</label>
+                        <select class="form-control" id="timeSelectStart">
+                            <option value="">선택하세요</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <label for="timeSelectEnd" class="form-label">종료 시간</label>
+                        <select class="form-control" id="timeSelectEnd">
+                            <option value="">선택하세요</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3 mb-3 d-flex align-items-end">
+                        <button type="button" class="btn btn-primary w-100" id="timeSelectBtn">좌석 현황 조회</button>
+                    </div>
+                </div>
+                <div th:if="${selectedStartTime != null and selectedEndTime != null}" class="alert alert-info mt-3">
+                    <strong>선택된 시간대:</strong> 
+                    <span th:text="${selectedStartTime} + ' ~ ' + ${selectedEndTime}"></span>
+                    <button type="button" class="btn btn-sm btn-secondary ms-2" id="clearTimeBtn">시간대 초기화</button>
+                </div>
+            </div>
+        </div>
+        
         <div class="mt-4">
             <div class="d-inline-block me-3">
                 <span class="badge bg-success">예약 가능</span>
@@ -83,7 +118,7 @@
         <div class="seat-grid mt-4">
             <div th:each="row, rowStat : ${seatGrid}">
                 <div th:each="seat, colStat : ${row}" 
-                     th:class="${seat != null && seat.status == 'Reserved' ? (seat.userId == userId ? 'seat my-reservation' : 'seat reserved') : 'seat available'}"
+                     th:class="${seat != null && (seat.status == 'Reserved' || seat.status == 'MyReservation') ? (seat.status == 'MyReservation' || seat.userId == userId ? 'seat my-reservation' : 'seat reserved') : 'seat available'}"
                      th:attr="data-seat-id=${seat != null ? seat.seatId : ''}, 
                               data-nickname=${seat != null ? (seat.nickname != null ? seat.nickname : '') : ''},
                               data-seat-id-for-tooltip=${seat != null ? seat.seatId : ''}"
@@ -112,22 +147,13 @@
                     <p>이 좌석을 예약하시겠습니까?</p>
                     <p><strong>좌석 번호:</strong> <span id="modalSeatNumber"></span></p>
                     <p><strong>별명:</strong> <span id="modalNickname"></span></p>
-                    <div class="mb-3">
-                        <label for="reservationDate" class="form-label">예약 날짜</label>
-                        <input type="date" class="form-control" id="reservationDate" required>
+                    <div class="alert alert-info">
+                        <strong>예약 시간:</strong> 
+                        <span id="modalTimeRange"></span>
                     </div>
-                    <div class="mb-3">
-                        <label for="startTime" class="form-label">시작 시간</label>
-                        <select class="form-control" id="startTime" required>
-                            <option value="">선택하세요</option>
-                        </select>
-                    </div>
-                    <div class="mb-3">
-                        <label for="endTime" class="form-label">종료 시간</label>
-                        <select class="form-control" id="endTime" required>
-                            <option value="">선택하세요</option>
-                        </select>
-                    </div>
+                    <input type="hidden" id="modalReservationDate">
+                    <input type="hidden" id="modalStartTime">
+                    <input type="hidden" id="modalEndTime">
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">취소</button>
@@ -166,33 +192,30 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script>
         let selectedSeatId = null;
-        const reservationDate = '[[${#temporals.format(reservationDate, 'yyyy-MM-dd')}]]';
+        let selectedTimeRange = {
+            date: '[[${#temporals.format(reservationDate, 'yyyy-MM-dd')}]]',
+            startTime: '[[${selectedStartTime}]]',
+            endTime: '[[${selectedEndTime}]]'
+        };
+        const classroomId = [[${classroom.classroomId}]];
         
-        // 30분 단위 시간 옵션 생성 함수 (현재 시간 이후만 표시)
-        function generateTimeOptions() {
-            const startTimeSelect = document.getElementById('startTime');
-            const endTimeSelect = document.getElementById('endTime');
-            
+        // 30분 단위 시간 옵션 생성 함수
+        function generateTimeOptions(selectElement, selectedDate) {
             // 기존 옵션 제거 (첫 번째 옵션 "선택하세요" 제외)
-            while (startTimeSelect.children.length > 1) {
-                startTimeSelect.removeChild(startTimeSelect.lastChild);
-            }
-            while (endTimeSelect.children.length > 1) {
-                endTimeSelect.removeChild(endTimeSelect.lastChild);
+            while (selectElement.children.length > 1) {
+                selectElement.removeChild(selectElement.lastChild);
             }
             
-            const selectedDate = document.getElementById('reservationDate').value;
             const now = new Date();
             const today = now.toISOString().split('T')[0];
             const currentHour = now.getHours();
             const currentMinute = now.getMinutes();
             
-            // 현재 시간을 30분 단위로 올림 (예: 14:25 -> 14:30, 14:30 -> 14:30)
+            // 현재 시간을 30분 단위로 올림
             let minHour = 0;
             let minMinute = 0;
             
             if (selectedDate === today) {
-                // 오늘 날짜인 경우, 현재 시간 이후만 선택 가능
                 minHour = currentHour;
                 minMinute = currentMinute <= 30 ? 30 : 60;
                 if (minMinute === 60) {
@@ -204,7 +227,6 @@
             // 00:00부터 23:30까지 30분 간격으로 생성
             for (let hour = 0; hour < 24; hour++) {
                 for (let minute = 0; minute < 60; minute += 30) {
-                    // 현재 시간 이전이면 스킵
                     if (selectedDate === today) {
                         if (hour < minHour || (hour === minHour && minute < minMinute)) {
                             continue;
@@ -212,45 +234,104 @@
                     }
                     
                     const timeValue = String(hour).padStart(2, '0') + ':' + String(minute).padStart(2, '0');
-                    const timeDisplay = timeValue;
-                    
-                    const option1 = document.createElement('option');
-                    option1.value = timeValue;
-                    option1.textContent = timeDisplay;
-                    startTimeSelect.appendChild(option1);
-                    
-                    const option2 = document.createElement('option');
-                    option2.value = timeValue;
-                    option2.textContent = timeDisplay;
-                    endTimeSelect.appendChild(option2);
+                    const option = document.createElement('option');
+                    option.value = timeValue;
+                    option.textContent = timeValue;
+                    selectElement.appendChild(option);
                 }
             }
         }
         
-        // 오늘 날짜를 기본값으로 설정
-        const dateInput = document.getElementById('reservationDate');
-        dateInput.value = reservationDate || new Date().toISOString().split('T')[0];
+        // 시간대 선택 영역 초기화
+        const timeSelectDate = document.getElementById('timeSelectDate');
+        const timeSelectStart = document.getElementById('timeSelectStart');
+        const timeSelectEnd = document.getElementById('timeSelectEnd');
+        const timeSelectBtn = document.getElementById('timeSelectBtn');
+        const clearTimeBtn = document.getElementById('clearTimeBtn');
+        
+        // 날짜 초기화
+        timeSelectDate.value = selectedTimeRange.date || new Date().toISOString().split('T')[0];
+        generateTimeOptions(timeSelectStart, timeSelectDate.value);
+        generateTimeOptions(timeSelectEnd, timeSelectDate.value);
+        
+        // 선택된 시간대가 있으면 설정
+        if (selectedTimeRange.startTime && selectedTimeRange.endTime) {
+            timeSelectStart.value = selectedTimeRange.startTime;
+            timeSelectEnd.value = selectedTimeRange.endTime;
+        }
         
         // 날짜 변경 시 시간 옵션 업데이트
-        dateInput.addEventListener('change', function() {
+        timeSelectDate.addEventListener('change', function() {
             const selectedDate = this.value;
             const today = new Date().toISOString().split('T')[0];
             
             if (selectedDate < today) {
                 alert('과거 날짜는 예약할 수 없습니다.');
                 this.value = today;
+                return;
             }
             
-            // 시간 선택 초기화
-            document.getElementById('startTime').value = '';
-            document.getElementById('endTime').value = '';
-            
-            // 시간 옵션 재생성
-            generateTimeOptions();
+            timeSelectStart.value = '';
+            timeSelectEnd.value = '';
+            generateTimeOptions(timeSelectStart, selectedDate);
+            generateTimeOptions(timeSelectEnd, selectedDate);
         });
         
-        // 페이지 로드 시 시간 옵션 생성
-        generateTimeOptions();
+        // 시작 시간 변경 시 종료 시간 옵션 업데이트
+        timeSelectStart.addEventListener('change', function() {
+            const startTime = this.value;
+            if (startTime) {
+                const startParts = startTime.split(':');
+                const startHour = parseInt(startParts[0]);
+                const startMinute = parseInt(startParts[1]);
+                
+                // 종료 시간 옵션 재생성 (시작 시간 이후만)
+                while (timeSelectEnd.children.length > 1) {
+                    timeSelectEnd.removeChild(timeSelectEnd.lastChild);
+                }
+                
+                for (let hour = startHour; hour < 24; hour++) {
+                    const startMin = (hour === startHour) ? startMinute + 30 : 0;
+                    for (let minute = startMin; minute < 60; minute += 30) {
+                        const timeValue = String(hour).padStart(2, '0') + ':' + String(minute).padStart(2, '0');
+                        const option = document.createElement('option');
+                        option.value = timeValue;
+                        option.textContent = timeValue;
+                        timeSelectEnd.appendChild(option);
+                    }
+                }
+                timeSelectEnd.value = '';
+            }
+        });
+        
+        // 좌석 현황 조회 버튼
+        timeSelectBtn.addEventListener('click', function() {
+            const date = timeSelectDate.value;
+            const startTime = timeSelectStart.value;
+            const endTime = timeSelectEnd.value;
+            
+            if (!date || !startTime || !endTime) {
+                alert('날짜, 시작 시간, 종료 시간을 모두 선택해주세요.');
+                return;
+            }
+            
+            if (startTime >= endTime) {
+                alert('종료 시간은 시작 시간보다 이후여야 합니다.');
+                return;
+            }
+            
+            // URL 파라미터로 시간대 전달하여 페이지 새로고침
+            const url = `/reservation/${classroomId}?date=${date}&startTime=${startTime}&endTime=${endTime}`;
+            window.location.href = url;
+        });
+        
+        // 시간대 초기화 버튼
+        if (clearTimeBtn) {
+            clearTimeBtn.addEventListener('click', function() {
+                const url = `/reservation/${classroomId}?date=${timeSelectDate.value}`;
+                window.location.href = url;
+            });
+        }
         
         // 좌석 클릭 이벤트 (예약 모달)
         document.querySelectorAll('.seat.available').forEach(seat => {
@@ -258,6 +339,12 @@
                 // 우클릭은 리뷰 모달로
                 if (e.button === 2 || e.ctrlKey || e.metaKey) {
                     e.preventDefault();
+                    return;
+                }
+                
+                // 시간대가 선택되지 않았으면 알림
+                if (!selectedTimeRange.startTime || !selectedTimeRange.endTime) {
+                    alert('먼저 시간대를 선택해주세요.');
                     return;
                 }
                 
@@ -269,11 +356,11 @@
                 
                 document.getElementById('modalSeatNumber').textContent = seatNumber;
                 document.getElementById('modalNickname').textContent = nickname;
-                
-                // 시간 선택 초기화 및 옵션 재생성
-                document.getElementById('startTime').value = '';
-                document.getElementById('endTime').value = '';
-                generateTimeOptions();
+                document.getElementById('modalTimeRange').textContent = 
+                    selectedTimeRange.startTime + ' ~ ' + selectedTimeRange.endTime;
+                document.getElementById('modalReservationDate').value = selectedTimeRange.date;
+                document.getElementById('modalStartTime').value = selectedTimeRange.startTime;
+                document.getElementById('modalEndTime').value = selectedTimeRange.endTime;
                 
                 const modal = new bootstrap.Modal(document.getElementById('reservationModal'));
                 modal.show();
@@ -377,36 +464,12 @@
         
         // 예약 확인 버튼
         document.getElementById('confirmReservation').addEventListener('click', function() {
-            const date = document.getElementById('reservationDate').value;
-            const startTime = document.getElementById('startTime').value;
-            const endTime = document.getElementById('endTime').value;
+            const date = document.getElementById('modalReservationDate').value;
+            const startTime = document.getElementById('modalStartTime').value;
+            const endTime = document.getElementById('modalEndTime').value;
             
-            if (!date || !startTime || !endTime) {
-                alert('모든 필드를 입력해주세요.');
-                return;
-            }
-            
-            // 날짜와 시간 검증
-            const now = new Date();
-            const today = now.toISOString().split('T')[0];
-            const selectedDateTime = new Date(date + 'T' + startTime);
-            
-            if (date < today) {
-                alert('과거 날짜는 예약할 수 없습니다.');
-                return;
-            }
-            
-            if (date === today) {
-                // 오늘 날짜인 경우, 현재 시간 이후인지 확인
-                if (selectedDateTime <= now) {
-                    alert('현재 시간 이후의 시간만 예약할 수 있습니다.');
-                    return;
-                }
-            }
-            
-            // 종료 시간이 시작 시간보다 이후인지 확인
-            if (startTime >= endTime) {
-                alert('종료 시간은 시작 시간보다 이후여야 합니다.');
+            if (!date || !startTime || !endTime || !selectedSeatId) {
+                alert('예약 정보가 올바르지 않습니다.');
                 return;
             }
             

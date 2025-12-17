@@ -30,6 +30,8 @@ public class ReservationController {
     @GetMapping("/reservation/{classroomId}")
     public String seatMap(@PathVariable Long classroomId,
                          @RequestParam(required = false) String date,
+                         @RequestParam(required = false) String startTime,
+                         @RequestParam(required = false) String endTime,
                          HttpServletRequest request,
                          Model model) {
         String userId = getUserIdFromCookie(request);
@@ -44,7 +46,16 @@ public class ReservationController {
             return "redirect:/classroom";
         }
 
-        List<SeatStatus> seats = seatService.getSeatsWithStatus(classroomId, reservationDate);
+        List<SeatStatus> seats;
+        if (startTime != null && endTime != null) {
+            // 시간대가 선택된 경우 해당 시간대에 예약 가능한 좌석만 조회
+            LocalTime start = LocalTime.parse(startTime);
+            LocalTime end = LocalTime.parse(endTime);
+            seats = seatService.getSeatsWithStatusByTime(classroomId, reservationDate, start, end, userId);
+        } else {
+            // 시간대가 선택되지 않은 경우 전체 좌석 조회
+            seats = seatService.getSeatsWithStatus(classroomId, reservationDate);
+        }
         
         // 2차원 배열로 변환 (5행 x 10열)
         SeatStatus[][] seatGrid = new SeatStatus[5][10];
@@ -59,6 +70,8 @@ public class ReservationController {
         model.addAttribute("classroom", classroom);
         model.addAttribute("seatGrid", seatGrid);
         model.addAttribute("reservationDate", reservationDate);
+        model.addAttribute("selectedStartTime", startTime);
+        model.addAttribute("selectedEndTime", endTime);
         model.addAttribute("userId", userId);
 
         return "seat-map";

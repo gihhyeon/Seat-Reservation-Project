@@ -34,6 +34,38 @@
         ORDER BY s.seat_row, s.seat_col
     </select>
 
+    <select id="findSeatsWithStatusByClassroomIdAndTime" resultType="SeatStatus">
+        SELECT 
+            s.seat_id,
+            s.classroom_id,
+            s.seat_row,
+            s.seat_col,
+            s.nickname,
+            CASE 
+                WHEN r.reservation_id IS NOT NULL THEN 
+                     CASE 
+                         WHEN r.user_id = #{userId} THEN 'MyReservation'
+                         ELSE 'Reserved'
+                     END
+                ELSE 'Available'
+            END AS status,
+            r.reservation_id,
+            r.user_id AS userId
+        FROM seats s
+        LEFT JOIN reservations r ON s.seat_id = r.seat_id 
+            AND r.reservation_date = #{date}
+            AND r.status = 'ACTIVE'
+            AND (
+                 (r.reservation_date &gt; CURDATE())
+                 OR (r.reservation_date = CURDATE() AND r.end_time &gt; CURTIME())
+             )
+            AND (
+                 (r.start_time &lt; #{endTime} AND r.end_time &gt; #{startTime})
+             )
+        WHERE s.classroom_id = #{classroomId}
+        ORDER BY s.seat_row, s.seat_col
+    </select>
+
     <select id="findById" parameterType="Long" resultType="Seat">
         SELECT seat_id, classroom_id, seat_row, seat_col, nickname, created_at, updated_at, version
         FROM seats

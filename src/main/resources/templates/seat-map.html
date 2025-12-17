@@ -91,7 +91,6 @@
                      data-bs-html="true">
                     <div class="seat-info" th:if="${seat != null}">
                         <div th:text="${seat.seatRow} + '-' + ${seat.seatCol}"></div>
-                        <small th:if="${seat.nickname != null and seat.nickname != ''}" th:text="${seat.nickname}" class="d-block"></small>
                     </div>
                     <div class="seat-info" th:if="${seat == null}">
                         <div>--</div>
@@ -263,7 +262,9 @@
                 }
                 
                 selectedSeatId = this.getAttribute('data-seat-id');
-                const seatNumber = this.querySelector('.seat-info').textContent.trim();
+                // 좌석 번호만 가져오기 (첫 번째 div의 텍스트만)
+                const seatInfoDiv = this.querySelector('.seat-info > div:first-child');
+                const seatNumber = seatInfoDiv ? seatInfoDiv.textContent.trim() : '';
                 const nickname = this.getAttribute('data-nickname') || '없음';
                 
                 document.getElementById('modalSeatNumber').textContent = seatNumber;
@@ -445,12 +446,15 @@
                 .then(data => {
                     let tooltipContent = '';
                     if (nickname) {
-                        tooltipContent += '<strong>별명:</strong> ' + nickname + '<br>';
+                        tooltipContent += '<strong>별명:</strong> ' + nickname;
                     }
                     if (data.tags && data.tags.length > 0) {
+                        if (nickname) {
+                            tooltipContent += '<br>';
+                        }
                         tooltipContent += '<strong>태그:</strong> ' + data.tags.join(', ');
-                    } else {
-                        tooltipContent += nickname || '태그 없음';
+                    } else if (!nickname) {
+                        tooltipContent = '태그 없음';
                     }
                     
                     seatEl.setAttribute('data-bs-title', tooltipContent);

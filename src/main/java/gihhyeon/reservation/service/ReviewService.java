@@ -74,9 +74,5 @@ public class ReviewService {
 
         reviewMapper.deleteReview(reviewId);
     }
-
-    public List<String> getRecentTagsBySeatId(Long seatId, int limit) {
-        return reviewMapper.findRecentTagsBySeatId(seatId, limit);
-    }
 }
 

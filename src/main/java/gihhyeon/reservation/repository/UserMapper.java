@@ -11,6 +11,3 @@ public interface UserMapper {
     Optional<User> findByUserId(String userId);
     boolean existsByUserId(String userId);
 }
-
-
-

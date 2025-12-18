@@ -499,7 +499,7 @@
             const seatId = seatEl.getAttribute('data-seat-id-for-tooltip');
             
             // 리뷰 존재 여부 확인
-            fetch('/api/seat/' + seatId + '/review-status')
+            fetch('/seat/' + seatId + '/review-status')
                 .then(response => response.json())
                 .then(data => {
                     let tooltipContent = '';

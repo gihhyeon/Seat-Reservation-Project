@@ -28,5 +28,3 @@ public class SeatService {
         return seatMapper.findById(seatId);
     }
 }
-
-

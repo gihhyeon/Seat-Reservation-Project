@@ -21,5 +21,3 @@ public class RankingService {
         return rankingMapper.countReservationsByUserId(userId);
     }
 }
-
-

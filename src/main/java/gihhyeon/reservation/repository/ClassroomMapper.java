@@ -10,6 +10,3 @@ public interface ClassroomMapper {
     List<Classroom> findAll();
     Classroom findById(Long classroomId);
 }
-
-
-

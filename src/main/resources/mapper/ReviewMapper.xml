@@ -40,15 +40,8 @@
         WHERE review_id = #{reviewId}
     </delete>
 
-    <select id="findRecentTagsBySeatId" resultType="String">
-        SELECT DISTINCT tags
-        FROM reviews
-        WHERE seat_id = #{seatId} AND tags IS NOT NULL AND tags != ''
-        ORDER BY created_at DESC
-        LIMIT #{limit}
-    </select>
-
 </mapper>
+
 
 
 

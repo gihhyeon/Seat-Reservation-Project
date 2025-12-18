@@ -39,14 +39,25 @@ public class ReservationService {
 //            e.printStackTrace();
 //        }
         
-        // 2. 해당 좌석의 해당 날짜에 이미 예약이 있는지 확인
+        // 2. 해당 좌석의 해당 날짜에 시간이 겹치는 예약이 있는지 확인
         List<Reservation> existingReservations = reservationMapper.findActiveReservationsBySeatIdAndDate(seatId, date);
         
-        if (!existingReservations.isEmpty()) {
-            Reservation existingReservation = existingReservations.get(0);
-            // 다른 사람이 예약한 경우
-            if (!existingReservation.getUserId().equals(userId)) {
-                throw new IllegalStateException("다른 사용자가 이미 이 좌석을 예약했습니다.");
+        // 시간이 겹치는 예약이 있는지 확인
+        for (Reservation existingReservation : existingReservations) {
+            if (isTimeOverlapping(
+                    startTime, endTime,
+                    existingReservation.getStartTime(), existingReservation.getEndTime()
+            )) {
+                // 시간이 겹치고, 다른 사람이 예약한 경우
+                if (!existingReservation.getUserId().equals(userId)) {
+                    throw new IllegalStateException("다른 사용자가 이미 이 좌석을 예약했습니다.");
+                }
+                // 같은 사용자라도 시간이 겹치면 예약 불가 (같은 좌석을 같은 시간에 중복 예약 불가)
+                throw new IllegalStateException(
+                    String.format("해당 시간대(%s ~ %s)에 이미 이 좌석을 예약하셨습니다. (예약된 시간: %s ~ %s)",
+                        startTime, endTime,
+                        existingReservation.getStartTime(), existingReservation.getEndTime())
+                );
             }
         }
         

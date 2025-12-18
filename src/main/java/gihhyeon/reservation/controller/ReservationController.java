@@ -56,8 +56,14 @@ public class ReservationController {
             LocalTime end = LocalTime.parse(endTime);
             seats = seatService.getSeatsWithStatusByTime(classroomId, reservationDate, start, end, userId);
         } else {
-            // 시간대가 선택되지 않은 경우 전체 좌석 조회
+            // 시간대가 선택되지 않은 경우 전체 좌석 조회 (모든 좌석을 Available로 표시)
             seats = seatService.getSeatsWithStatus(classroomId, reservationDate);
+            // 시간대가 선택되지 않았을 때는 모든 좌석을 Available 상태로 설정
+            for (SeatStatus seat : seats) {
+                seat.setStatus("Available");
+                seat.setReservationId(null);
+                seat.setUserId(null);
+            }
         }
         
         // 2차원 배열로 변환 (5행 x 10열)

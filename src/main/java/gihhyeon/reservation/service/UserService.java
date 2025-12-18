@@ -107,6 +107,10 @@ public class UserService {
         return userMapper.findByUserId(userId);
     }
 
+    public boolean existsByUserId(String userId) {
+        return userMapper.existsByUserId(userId);
+    }
+
     public boolean validateUser(String userId, String password) {
         Optional<User> userOpt = userMapper.findByUserId(userId);
         if (userOpt.isEmpty()) {

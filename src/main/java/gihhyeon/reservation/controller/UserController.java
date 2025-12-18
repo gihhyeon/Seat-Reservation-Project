@@ -7,9 +7,13 @@ import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseBody;
+
+import java.util.Map;
 
 @Controller
 @RequiredArgsConstructor
@@ -74,5 +78,12 @@ public class UserController {
         cookie.setMaxAge(0);
         response.addCookie(cookie);
         return "redirect:/";
+    }
+
+    @GetMapping("/check-userid")
+    @ResponseBody
+    public ResponseEntity<Map<String, Object>> checkUserId(@RequestParam String userId) {
+        boolean exists = userService.existsByUserId(userId);
+        return ResponseEntity.ok(Map.of("exists", exists, "available", !exists));
     }
 }

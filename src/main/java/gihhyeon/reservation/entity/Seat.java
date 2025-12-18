@@ -16,7 +16,6 @@ public class Seat {
     private Long classroomId;
     private Integer seatRow;
     private Integer seatCol;
-    private String nickname;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
     private Integer version;

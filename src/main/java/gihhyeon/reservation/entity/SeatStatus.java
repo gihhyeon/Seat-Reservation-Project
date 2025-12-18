@@ -14,7 +14,6 @@ public class SeatStatus {
     private Long classroomId;
     private Integer seatRow;
     private Integer seatCol;
-    private String nickname;
     private String status; // "Available" or "Reserved"
     private Long reservationId; // 예약이 있는 경우
     private String userId;

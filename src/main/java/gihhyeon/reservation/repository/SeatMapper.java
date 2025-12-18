@@ -18,7 +18,6 @@ public interface SeatMapper {
                                                               @Param("endTime") LocalTime endTime,
                                                               @Param("userId") String userId);
     Seat findById(Long seatId);
-    void updateNickname(@Param("seatId") Long seatId, @Param("nickname") String nickname);
     int updateSeatVersionWithOptimisticLock(@Param("seatId") Long seatId, @Param("version") Integer version);
 }
 

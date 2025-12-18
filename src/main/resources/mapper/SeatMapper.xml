@@ -10,7 +10,6 @@
             s.classroom_id,
             s.seat_row,
             s.seat_col,
-            s.nickname,
             CASE 
                 WHEN r.reservation_id IS NOT NULL 
                      AND r.status = 'ACTIVE'
@@ -40,7 +39,6 @@
             s.classroom_id,
             s.seat_row,
             s.seat_col,
-            s.nickname,
             CASE 
                 WHEN r.reservation_id IS NOT NULL THEN 
                      CASE 
@@ -67,16 +65,10 @@
     </select>
 
     <select id="findById" parameterType="Long" resultType="Seat">
-        SELECT seat_id, classroom_id, seat_row, seat_col, nickname, created_at, updated_at, version
+        SELECT seat_id, classroom_id, seat_row, seat_col, created_at, updated_at, version
         FROM seats
         WHERE seat_id = #{seatId}
     </select>
-
-    <update id="updateNickname">
-        UPDATE seats
-        SET nickname = #{nickname}, updated_at = CURRENT_TIMESTAMP
-        WHERE seat_id = #{seatId}
-    </update>
 
     <update id="updateSeatVersionWithOptimisticLock">
         UPDATE seats

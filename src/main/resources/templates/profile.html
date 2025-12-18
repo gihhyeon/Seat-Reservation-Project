@@ -60,7 +60,7 @@
                                th:href="@{/review/{id}(id=${reservation.reservationId})}"
                                class="btn btn-sm btn-primary">리뷰 작성</a>
                             <a th:if="${reservation.status == 'COMPLETED' and hasReviewMap.get(reservation.reservationId)}"
-                               th:href="@{/reviews/my}"
+                               th:href="@{/reviews/reservation/{id}(id=${reservation.reservationId})}"
                                class="btn btn-sm btn-info">리뷰 보기</a>
                         </td>
                     </tr>

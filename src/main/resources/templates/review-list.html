@@ -38,17 +38,24 @@
 
     <div class="container mt-5">
         <div class="d-flex justify-content-between align-items-center mb-4">
-            <h2 th:text="${seat != null ? '좌석 리뷰 (' + seat.seatRow + '-' + seat.seatCol + ')' : '내 리뷰'}">리뷰 목록</h2>
-            <a th:if="${seat == null}" th:href="@{/mypage}" class="btn btn-secondary">내 정보로</a>
+            <h2 th:text="${reservation != null ? '예약 리뷰' : (seat != null ? '좌석 리뷰 (' + seat.seatRow + '-' + seat.seatCol + ')' : '내 리뷰')}">리뷰 목록</h2>
+            <a th:if="${seat == null and reservation == null}" th:href="@{/mypage}" class="btn btn-secondary">내 정보로</a>
+            <a th:if="${reservation != null}" th:href="@{/mypage}" class="btn btn-secondary">내 정보로</a>
         </div>
 
-        <div th:if="${seat != null}" class="alert alert-info">
+        <div th:if="${reservation != null}" class="alert alert-info mb-3">
+            <strong>예약 정보:</strong><br>
+            <span>예약 날짜: <strong th:text="${#temporals.format(reservation.reservationDate, 'yyyy-MM-dd')}"></strong></span><br>
+            <span>예약 시간: <strong th:text="${#temporals.format(reservation.startTime, 'HH:mm')} + ' ~ ' + ${#temporals.format(reservation.endTime, 'HH:mm')}"></strong></span>
+        </div>
+
+        <div th:if="${seat != null and reservation == null}" class="alert alert-info">
             <strong>좌석 정보:</strong> 
             <span th:text="${seat.seatRow} + '-' + ${seat.seatCol}"></span>
         </div>
 
         <div th:if="${reviews == null || reviews.isEmpty()}" class="alert alert-info">
-            <span th:text="${seat != null ? '이 좌석에 대한 리뷰가 없습니다.' : '작성한 리뷰가 없습니다.'}"></span>
+            <span th:text="${reservation != null ? '이 예약에 대한 리뷰가 없습니다.' : (seat != null ? '이 좌석에 대한 리뷰가 없습니다.' : '작성한 리뷰가 없습니다.')}"></span>
         </div>
 
         <div th:if="${reviews != null && !reviews.isEmpty()}">
@@ -77,10 +84,14 @@
                                 <span th:if="${seat != null}">
                                     좌석: <strong th:text="${seat.seatRow} + '-' + ${seat.seatCol}"></strong>
                                 </span>
+                                <span th:if="${reservationMap != null and reservationMap.get(review.reservationId) != null}" class="ms-3">
+                                    예약 날짜: <strong th:text="${#temporals.format(reservationMap.get(review.reservationId).reservationDate, 'yyyy-MM-dd')}"></strong>
+                                    <span class="ms-2">예약 시간: <strong th:text="${#temporals.format(reservationMap.get(review.reservationId).startTime, 'HH:mm')} + ' ~ ' + ${#temporals.format(reservationMap.get(review.reservationId).endTime, 'HH:mm')}"></strong></span>
+                                </span>
                                 <span class="ms-3">작성일: <span th:text="${#temporals.format(review.createdAt, 'yyyy-MM-dd HH:mm')}"></span></span>
                             </div>
                         </div>
-                        <div th:if="${seat == null and review.userId == userId}" class="text-end">
+                        <div th:if="${(seat == null or reservation != null) and review.userId == userId}" class="text-end">
                             <small class="text-muted d-block mb-2">내 리뷰</small>
                             <button th:data-review-id="${review.reviewId}" 
                                     class="btn btn-sm btn-danger delete-review-btn">삭제</button>

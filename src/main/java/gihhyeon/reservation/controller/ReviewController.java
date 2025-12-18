@@ -15,6 +15,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
@@ -107,8 +108,20 @@ public class ReviewController {
             }
         }
         
+        // 각 리뷰의 예약 정보를 가져와서 Map으로 저장
+        Map<Long, Reservation> reservationMap = new HashMap<>();
+        for (Review review : reviews) {
+            if (review.getReservationId() != null && !reservationMap.containsKey(review.getReservationId())) {
+                Optional<Reservation> reservationOpt = reservationService.getReservationById(review.getReservationId());
+                if (reservationOpt.isPresent()) {
+                    reservationMap.put(review.getReservationId(), reservationOpt.get());
+                }
+            }
+        }
+        
         model.addAttribute("reviews", reviews);
         model.addAttribute("seatMap", seatMap);
+        model.addAttribute("reservationMap", reservationMap);
         model.addAttribute("userId", userId);
         return "review-list";
     }
@@ -120,6 +133,46 @@ public class ReviewController {
         
         model.addAttribute("reviews", reviews);
         model.addAttribute("seat", seat);
+        return "review-list";
+    }
+
+    @GetMapping("/reviews/reservation/{reservationId}")
+    public String reservationReview(@PathVariable Long reservationId,
+                                   HttpServletRequest request,
+                                   Model model) {
+        String userId = getUserIdFromCookie(request);
+        if (userId == null) {
+            return "redirect:/login";
+        }
+
+        // 예약 정보 조회
+        Optional<Reservation> reservationOpt = reservationService.getReservationById(reservationId);
+        if (reservationOpt.isEmpty()) {
+            model.addAttribute("error", "예약을 찾을 수 없습니다.");
+            return "redirect:/mypage";
+        }
+
+        Reservation reservation = reservationOpt.get();
+        // 본인의 예약인지 확인
+        if (!reservation.getUserId().equals(userId)) {
+            model.addAttribute("error", "본인의 예약만 조회할 수 있습니다.");
+            return "redirect:/mypage";
+        }
+
+        // 해당 예약의 리뷰 조회
+        Optional<Review> reviewOpt = reviewService.getReviewByReservationId(reservationId);
+        if (reviewOpt.isEmpty()) {
+            model.addAttribute("error", "이 예약에 대한 리뷰가 없습니다.");
+            return "redirect:/mypage";
+        }
+
+        Review review = reviewOpt.get();
+        Seat seat = seatService.getSeatById(review.getSeatId());
+        
+        model.addAttribute("reviews", List.of(review));
+        model.addAttribute("seat", seat);
+        model.addAttribute("reservation", reservation);
+        model.addAttribute("userId", userId);
         return "review-list";
     }
 
